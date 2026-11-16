@@ -1,0 +1,21 @@
+# Raw footage and large binaries (keep out of git; publish via Releases)
+*.mp4
+*.mov
+*.MOV
+*.MP4
+*.avi
+*.mkv
+
+# Obsidian vault settings
+.obsidian/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
