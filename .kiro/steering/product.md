@@ -37,7 +37,7 @@ code's behaviour.
 - Out of scope: spaghettification (ball chain), binary well (two central masses).
 
 ## Physical rig (as built — source of truth for parameters)
-- Ring: grey thin-wall PVC pipe 1/2", Ø 1.2 m, mounted inside a 1.2 × 1.2 m aluminium-profile frame.
+- Ring: rubberwood plywood, grade B, 10 mm thick, outer Ø 1,180 mm, mounted inside a 1.2 × 1.2 m aluminium-profile frame.
 - Membrane: black spandex, stretched over the ring.
 - Central mass: steel ball bearing, D = 36.512 mm.
 - Orbiting ball: steel ball bearing, D = 6.350 mm, bare finish.
