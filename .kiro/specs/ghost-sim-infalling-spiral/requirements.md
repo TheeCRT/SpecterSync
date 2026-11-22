@@ -12,7 +12,7 @@ simulation matches the physical setup.
 
 Acceptance criteria:
 1. WHEN a parameter file is loaded THE SYSTEM SHALL read the following:
-   - ring radius
+   - clamp radius R (radius where the fabric is held by the ring inner edge, 500 mm)
    - central-mass diameter and measured mass
    - orbiting-ball diameter and measured mass
    - initial position
@@ -71,7 +71,7 @@ Acceptance criteria:
 Acceptance criteria:
 1. WHEN the ball reaches contact with the central mass THE SYSTEM SHALL stop and record the
    reason.
-2. WHEN the ball crosses the ring radius THE SYSTEM SHALL stop and record the reason.
+2. WHEN the ball crosses the clamp radius R THE SYSTEM SHALL stop and record the reason.
 3. WHEN t_max is reached THE SYSTEM SHALL stop and record the reason.
 
 ## Requirement 6 — Verification

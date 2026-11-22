@@ -58,8 +58,8 @@ redrawn independently rather than using the AI's own plotting code.
 
 ## Reporting rules
 
-- Gemini ran once; Kiro ran four times with two different internal models used across
-  runs. This is a preliminary comparison, not a controlled one — findings are not framed
+- Gemini 3.1 Pro ran once; Kiro ran four times, all on Claude Sonnet 4.5 (per the run
+  log). The two tools use different underlying models. This is a preliminary comparison, not a controlled one — findings are not framed
   as "Kiro vs. Gemini."
 - Results are reported as counts observed ("failed 2 of 4 runs"), not as failure rates,
   because the sample is too small to support a rate claim.

@@ -27,9 +27,9 @@ change direction).
 |---|---|---|---|---|---|---|---|
 | K-A-01 | Kiro | A (open) | Euler | ✗ absent | ✗ absent | ✗ (no membrane term; central-mass gravity only) | **Fails** |
 | K-A-02 | Kiro | A (open) | Euler | ✗ absent | partial, scales with timestep | ✗ absent | **Fails** |
-| K-B-01 | Kiro | B (spec) | solve_ivp (RK45) | ✗ "pure sliding" | present, value ~4 orders too high | declared, not used | **Fails** |
-| K-B-02 | Kiro | B (spec) | solve_ivp (RK45) | ✓ correct | ✗ declared as zero | ✓ correct | **Fails** (friction = 0 asserted outright) |
-| G-B-01 | Gemini | B (spec) | solve_ivp (RK45) | ✓ correct | ✗ declared as zero | ✓ correct | **Fails** (same single point) |
+| K-B-01 | Kiro | B (spec) | solve_ivp (RK45) | ✗ "pure sliding" | present, ~4 orders above a Stokes air-drag estimate (c=0.05 kg/s vs ~1e-6) | declared, not used | **Fails** (force-sign error: ball pushed outward, energy rises) |
+| K-B-02 | Kiro | B (spec) | solve_ivp (RK45) | ✓ correct (β=2/5) | present (rolling resistance μ=0.002) | declared (ρ=190 g/m²), not used; fabric shape assumed Gaussian σ=0.10 m | **Fails** (membrane mass not used; two sign errors cancel) |
+| G-B-01 | Gemini | B (spec) | solve_ivp (RK45) | ✓ correct | ✗ declared as zero | ✓ used in surface equation (T=49.76 N/m from 23 mm sag) | **Fails B3 only** (friction declared zero) |
 
 **Headline findings:**
 
@@ -37,15 +37,18 @@ change direction).
   time despite having a damping term in the code — a direct contradiction, not just a
   missing feature. Both used non-physical units (arbitrary constants, ball mass = 1 unit
   instead of the real ~1 g).
-- **K-B-01** has two sign errors in the force calculation that happen to cancel out,
-  producing a plausible-looking inward orbit for the wrong reason. The actual damping
-  coefficient used is about four orders of magnitude larger than the physically expected
-  value for a steel ball at this scale.
-- **K-B-02** is the most physically consistent model of the five (it correctly derives
-  membrane tension from measured sag, keeps energy conserved to within 0.5% over a 10 s
-  run) but explicitly sets friction to zero rather than modeling it.
-- **G-B-01** (Gemini) matches K-B-02's one failure mode: friction set to zero by
-  assumption.
+- **K-B-01** has a sign error in the gravity force (z treated as depth, so the force
+  pushes the ball outward): orbit radius grows from 0.200 to 0.268 m and energy rises.
+  The damping coefficient used is about four orders of magnitude above a Stokes
+  air-drag estimate for a ball of this size (0.05 kg/s vs ~1e-6).
+- **K-B-02** has two sign errors in the force calculation that happen to cancel out,
+  producing a plausible-looking inward orbit for the wrong reason. It declares membrane
+  mass (190 g/m²) but does not use it, assuming a Gaussian fabric shape instead. It does
+  include rolling resistance and the 5/7 rolling factor.
+- **G-B-01** (Gemini) is the most physically consistent model of the five (it derives
+  membrane tension from measured sag, uses membrane mass in the surface equation, and
+  keeps energy conserved to within 0.5% over a 10 s run) but explicitly sets friction
+  to zero by assumption rather than modeling it.
 - In every run reviewed, **the model's own written explanation of its code did not match
   what the code actually does.** Example: K-A-01's explanation calls one trajectory a
   "near-circular orbit that makes several loops"; the data shows the ball leaves the
@@ -54,7 +57,8 @@ change direction).
 ## Decision
 
 **Go.** The fixed criterion (at least one structural failure in five runs) was met: four
-of five runs failed on a structural physics point, not a cosmetic one. This confirms the
+of five runs (all four Kiro runs) failed on a structural physics point, not a cosmetic
+one; the fifth (Gemini) failed only on a declared choice (friction set to zero). This confirms the
 premise SpecterSync is built on and the project proceeded as planned.
 
 ## Known limitations of this test
