@@ -70,9 +70,16 @@ footage happens only after verification passes.
 - Report the fix in the run log.
 
 ## Tolerances (set by project owner)
-| Name | Meaning | Value |
-|---|---|---|
-| `TOL_E_STEP` | allowed energy increase per step with dissipation | TBD |
-| `TOL_E_DRIFT` | allowed total energy drift without dissipation | TBD |
-| `TOL_L` | allowed Lz drift without dissipation | TBD |
-| `TOL_CONV` | max position difference, dt vs dt/2 | TBD |
+| Name | Meaning | Value | Basis |
+|---|---|---|---|
+| `TOL_E_STEP` | allowed relative energy increase per step with dissipation | 1e-9 | `TOL_E_DRIFT` / N, assuming N ~ 1e4 steps |
+| `TOL_E_DRIFT` | allowed relative total energy drift without dissipation | 1e-5 | 2·δx / L, with δx = 0.055 mm and L = 3 m (assumed path length) |
+| `TOL_L` | allowed relative Lz drift without dissipation | 1e-5 | δx / L |
+| `TOL_CONV` | max position difference, dt vs dt/2 | 0.05 mm | 0.1 px at ~0.55 mm/px (4K, camera at 1,550 mm) |
+
+Relative means a fraction of the reference energy (or of Lz), not an absolute value.
+
+Provisional. Set on 22 Nov 2026 by the project owner, before any run with real footage.
+Recalibrate after the first tracking run (path length L), after camera calibration on the
+membrane plane (pixel size), and once `dt` is fixed (number of steps N). Anchor for all four:
+the numerical error must stay below about 0.1 px of tracking resolution over a full run.
