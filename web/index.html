@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="SpecterSync: compare a real ball's orbit with AI-written physics simulations (ghosts) on one instrument." />
+  <title>SpecterSync · Trajectory Ghost Visualizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div class="pill"><span class="dot"></span> KIROWEEN 2026 · SPECTERSYNC</div>
+      <div class="pill pill-warn" id="modeBanner">SIMULATION ONLY · NO MEASUREMENTS YET</div>
+      <nav class="links">
+        <a href="#about">About the experiment</a>
+        <button type="button" class="linklike" id="authorsBtn" aria-expanded="false" aria-controls="authors">Reveal authors</button>
+      </nav>
+      <p id="authors" class="authors" hidden>Theerapat Chattong · Piyanut Leechanawanichaphan</p>
+    </header>
+
+    <section class="hero" id="about">
+      <h1>Specter<span>Sync</span></h1>
+      <p class="sub">Trajectory Ghost Visualizer · Specimen 001</p>
+      <p class="lede">Compares the real orbit (ground truth tracked with OpenCV) with a physics simulation written by AI (the spectral ghost), overlaid on the same view, to see how closely the ghost's equations follow reality.</p>
+    </section>
+
+    <main class="layout">
+      <div class="col col-stage">
+        <section class="card stage" aria-label="Orbit view">
+          <div class="stage-head">
+            <span class="fig">FIG. 1 · TOP-DOWN PLAN VIEW<br />SPANDEX GRAVITY WELL Ø 1000 mm · 0° = +X, CCW</span>
+            <span class="grid-flag" id="gridFlag">CALIBRATION GRID ACTIVE</span>
+          </div>
+          <canvas id="polar" role="img" aria-label="Top-down plot of ball paths around the central mass"></canvas>
+          <p class="fine" id="plotNote">Ball markers not to scale. Central mass drawn to scale.</p>
+
+          <div class="time-row">
+            <label for="scrub" class="visually-hidden">Time</label>
+            <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" />
+            <div class="time-labels"><span id="tNow">t = 0.00 s</span><span id="tEnd">10.00 s</span></div>
+          </div>
+
+          <div class="controls">
+            <button id="play" class="btn btn-primary" type="button"><i class="ico ico-play" aria-hidden="true"></i><span>Reanimate</span></button>
+            <button id="reset" class="btn" type="button">Reset</button>
+            <div class="seg" role="group" aria-label="Playback speed">
+              <button type="button" class="seg-btn" data-speed="0.5">0.5x</button>
+              <button type="button" class="seg-btn is-on" data-speed="1">1.0x</button>
+              <button type="button" class="seg-btn" data-speed="2">2.0x</button>
+            </div>
+          </div>
+
+          <div class="toggles">
+            <label class="check"><input type="checkbox" id="showGhost" checked /> Show ghost</label>
+            <label class="check"><input type="checkbox" id="ghostMode" checked /> Ghost glow</label>
+            <label class="check"><input type="checkbox" id="paths" checked /> Paths</label>
+            <label class="check"><input type="checkbox" id="grid" checked /> Calibration grid</label>
+          </div>
+          <div class="view-row">
+            <label for="viewR">View radius</label>
+            <input id="viewR" type="range" min="50" max="500" step="10" value="250" />
+            <output id="viewRVal" for="viewR">250 mm</output>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-side">
+        <section class="card legend" aria-label="Legend">
+          <h2 class="eyebrow">Legend</h2>
+          <ul>
+            <li><i class="sw sw-real"></i><div><strong>Physical ground truth</strong><span>Real ball tracked from 120 fps footage (OpenCV). Not loaded yet.</span></div></li>
+            <li><i class="sw sw-ghost"></i><div><strong>Trajectory ghost</strong><span>Position from an AI-written physics simulation (BOT-01 run).</span></div></li>
+            <li><i class="sw sw-drift"></i><div><strong>Spatial drift vector</strong><span>Distance between two ghosts, or a ghost and the real ball when one is loaded.</span></div></li>
+          </ul>
+        </section>
+
+        <section class="card telemetry" aria-label="Telemetry">
+          <div class="tel-head"><h2 class="eyebrow">Real-time telemetry</h2><span class="chip">CSV STREAM</span></div>
+          <div class="tiles">
+            <div class="tile"><span class="k">Elapsed</span><span class="v"><b id="telT">0.00</b> s</span></div>
+            <div class="tile"><span class="k">Radius</span><span class="v"><b id="telR">0</b> mm</span></div>
+            <div class="tile"><span class="k">Angle θ</span><span class="v"><b id="telA">0.0</b> °</span></div>
+          </div>
+          <div class="drift" id="driftBox">
+            <div class="drift-top"><span class="k" id="driftLabel">Ghost drift</span><span class="k" id="driftPct"></span></div>
+            <div class="drift-val"><b id="driftVal">n/a</b> <span>mm</span></div>
+          </div>
+          <p class="fine" id="telNote"></p>
+        </section>
+
+        <section class="card verify" aria-label="Verification">
+          <div class="verify-head"><h2>Verification &amp; Validation</h2><span class="chip" id="verifyChip">N/A</span></div>
+          <p class="fine">Verification: does the ghost obey the physics its own code claims? Validation: does it follow the real ball? Only the first can be checked today.</p>
+          <p class="claim" id="claimText"></p>
+          <p class="verdict" id="verdictText" hidden></p>
+          <pre class="eq" id="eqBlock"></pre>
+          <ul class="checks" id="checkLines"></ul>
+          <p class="fine">Checks one consequence of the claim from the CSV (t, x, y). The full checks live in <code>verify/</code> (not built yet). Viewer threshold 1% is looser than the spec's TOL_L because these CSVs are rounded.</p>
+        </section>
+
+        <section class="card specimens" aria-label="Specimens and data">
+          <h2 class="eyebrow">Specimens &amp; data</h2>
+          <div class="spec real" id="realRow"><span class="k">Real ball</span><span id="realStatus">waiting for ground truth CSV</span></div>
+          <div id="specList"></div>
+          <label class="btn btn-wide">Load ground truth CSV<input type="file" id="gtFile" accept=".csv,text/csv" hidden /></label>
+          <label class="btn btn-wide">Add another ghost CSV<input type="file" id="ghostFile" accept=".csv,text/csv" hidden /></label>
+          <p class="error" id="fileError" role="alert" hidden></p>
+          <p class="fine">Files are read in your browser and never uploaded. Expected columns: <code>t,x,y</code> in seconds and metres, origin at the well centre.</p>
+          <details class="foot-overlay">
+            <summary>Footage overlay (optional)</summary>
+            <p class="fine">Not available yet. It needs a camera calibration on the membrane plane, which has not been done. Footage is hosted outside git.</p>
+          </details>
+        </section>
+      </div>
+
+      <div class="col col-charts">
+        <section class="card chart" aria-label="Distance from the centre">
+          <h2 class="eyebrow">Distance from the centre (mm)</h2>
+          <canvas id="chartR" role="img" aria-label="Distance from centre over time"></canvas>
+        </section>
+        <section class="card chart" aria-label="Drift">
+          <h2 class="eyebrow" id="driftChartTitle">Drift (mm)</h2>
+          <canvas id="chartD" role="img" aria-label="Drift over time"></canvas>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">Runs fully from recorded data: no hardware, login or network needed once loaded. Built for Kiroween 2026 with Kiro. Ghost data: BOT-01 runs K-B-02 and G-B-01 (<code>experiments/BOT-01</code>).</footer>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
