@@ -67,6 +67,11 @@ footage happens only after verification passes.
 ## 11. When a check fails
 - Identify **which term of which equation** causes the failure.
 - Fix the physics, not the constants.
+- Never edit, clip, clamp, reset or rescale recorded state or output (positions, velocities,
+  energies, Lz, CSV rows) to make a check pass. A pass must come from the model equations,
+  not from post-processing the result.
+- Never change `verify/`, the tolerances below, or the hook files to make a check pass.
+- If you think a check itself is wrong, stop and ask the project owner. Do not work around it.
 - Report the fix in the run log.
 
 ## Tolerances (set by project owner)
