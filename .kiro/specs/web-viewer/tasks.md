@@ -35,15 +35,15 @@ only after every [MUST] task works.
     `web/tests/rng.js`
     - _Requirements: 3.2–3.7_
 
-- [ ] 3. Analysis and estimates
-  - [ ] 3.1 Extend `analysis.js`: `sampleAt` with before/after flags, `inRange`,
+- [x] 3. Analysis and estimates
+  - [x] 3.1 Extend `analysis.js`: `sampleAt` with before/after flags, `inRange`,
     `velocityAt`, `polar`, `drift` (null outside range), `acceptableError`, `syncScore`,
     `tRange`
     - _Requirements: 1.2, 1.5, 5.1, 5.2, 5.4, 6.1, 8.1_
-  - [ ] 3.2 Create `estimate.js`: central-difference velocities, Lz about the origin,
+  - [x] 3.2 Create `estimate.js`: central-difference velocities, Lz about the origin,
     energy only when `hasZ`, no pass/fail field
     - _Requirements: 7.1, 7.2, 7.4_
-  - [ ] 3.3 Example tests for `analysis.js` and `estimate.js`, including drift `null`
+  - [x] 3.3 Example tests for `analysis.js` and `estimate.js`, including drift `null`
     outside range and an energy result of `null` for a track file
     - _Requirements: 5.4, 7.4, 8.1_
   - [ ]* 3.4 Property tests for properties 6–10

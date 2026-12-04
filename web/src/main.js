@@ -208,9 +208,6 @@ function renderVerify(f) {
     `end    ${fmt(f.a.lz[n - 1])} m²/s`,
     `change ${(f.a.lzChangeFrac * 100).toFixed(2)} %`,
   ];
-  if (f.a.energy) {
-    lines.push("", "E = KE_trans + KE_rot + PE", `max step rise ${fmt(f.a.energy.maxStepRise)} J`);
-  }
   el.eqBlock.textContent = lines.join("\n");
 
   el.checkLines.replaceChildren();
