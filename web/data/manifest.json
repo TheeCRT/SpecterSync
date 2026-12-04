@@ -32,9 +32,9 @@
       "kind": "ghost",
       "label": "L2",
       "source": "runs/ghost/ghost_L2.csv",
-      "sha256": "94227aff6f7433c1b3c41715e098035068fbff46f39045161a5b1502b23ae02a",
+      "sha256": "ab5781aec85a8b140f85fe0eae99f93b3e522fe970e174387841fb752c78444d",
       "bytes": 114689,
-      "updated": "2026-12-04T23:51:35+07:00"
+      "updated": "2026-12-05T00:36:55+07:00"
     }
   ]
 }
