@@ -7,6 +7,14 @@
       "source": "data/ground_truth/take1/E1_track.csv",
       "sha256": "f82513e4d10a95f7fd521af86348160cc0de686d82f64b513d4ca6b827f4ecd8",
       "bytes": 90027
+    },
+    {
+      "file": "ghost_v0.csv",
+      "kind": "ghost",
+      "label": "v0",
+      "source": "runs/ghost/ghost_v0.csv",
+      "sha256": "8b6f011b8a006d430c32d74b732ac8027a68a1ab8199c5480fa91df96c0fe5a4",
+      "bytes": 59706
     }
   ]
 }

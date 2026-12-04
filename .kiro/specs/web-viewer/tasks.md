@@ -98,7 +98,7 @@ only after every [MUST] task works.
     - _Requirements: 13.1, 13.2_
 
 - [ ] 10. Bundle the real files (after they arrive, about 18:00–19:00)
-  - [ ] 10.1 (E1 done: SHA-256 f82513e4…f4ecd8, data pack K11_041226; ghosts pending) Byte-copy `E1_track.csv` and `ghost_v0`, `ghost_L1`, `ghost_L2`, `ghost_L3`
+  - [ ] 10.1 (E1 and ghost_v0 done; ghost_v0 SHA-256 8b6f011b, 628 rows, frames 605-1232; E1: SHA-256 f82513e4…f4ecd8, data pack K11_041226; L1, L2, L3 pending) Byte-copy `E1_track.csv` and `ghost_v0`, `ghost_L1`, `ghost_L2`, `ghost_L3`
     into `web/data/`; write `manifest.json` with source path, SHA-256 and size; never
     edit the copies or the sources
     - _Requirements: 13.3, 13.6_
