@@ -36,6 +36,11 @@ export const SHOWN_FLAGS = new Set([1, 4, 5, 6]); // 0, 2, 3 and unknown values 
 export const FLAG_LABELS = { 1: "free roll", 4: "stopped", 5: "on the rail", 6: "hit central mass" };
 export const MAX_FREE_GAP_ROWS = 1.5; // two flag-1 rows further apart than this break the span
 
+// Site version, shown in the footer of index.html and present.html (as static text, so it
+// shows without JavaScript). tests/version.test.js fails if the pages disagree with this.
+// Patch (1.0.x): fixes, wording, layout, bundled data. Minor (1.x.0): a new feature.
+export const VERSION = "1.0.0";
+
 // Limits.
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 

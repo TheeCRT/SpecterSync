@@ -80,6 +80,13 @@ npx wrangler pages deploy web --project-name spectersync --branch <label>
 `--branch` is a Cloudflare label for the deployment, not a git branch. Cloudflare serves
 `present.html` at `/present`.
 
+## Version
+
+The site version is `VERSION` in `src/config.js`, shown at the foot of both pages. Raise
+the patch number (1.0.x) for fixes, wording, layout or bundled data, and the minor number
+(1.x.0) for a new feature. Change it in `src/config.js`, `index.html` and `present.html`
+together; `tests/version.test.js` fails if they disagree.
+
 ## Data
 
 | File | Source | SHA-256 |
