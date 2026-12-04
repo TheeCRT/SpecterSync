@@ -109,8 +109,8 @@ only after every [MUST] task works.
     spacing); report anything unexpected to the owner instead of changing the data
     - _Requirements: 3.7, 3.8_
 
-- [ ] 11. Docs
-  - [ ] 11.1 Update `web/README.md`: the two layouts, run locally, test command, deploy,
+- [x] 11. Docs
+  - [x] 11.1 Update `web/README.md`: the two layouts, run locally, test command, deploy,
     what the estimates and the score do and do not prove, and the disclosure that an earlier
     prototype was built on kiro.dev during the submission period
     - _Requirements: 7.3, 7.5, 13.1_

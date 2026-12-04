@@ -1,11 +1,50 @@
 # SpecterSync web viewer
 
-Static, responsive page that plays back recorded trajectories: the AI-written simulations
-("ghosts") and, once it exists, the real ball tracked from footage. No build step, no
-backend, no login, no runtime API.
+Static pages that play back recorded data: the real ball tracked from footage and the
+AI-written simulations of it ("ghosts"), drawn top-down on the well. No build step, no
+backend, no login, no runtime API. Files you load are read in the browser and never
+uploaded.
 
-`present.html` is the presentation page for judges (press `P` for present mode); it links
-back to the viewer.
+- `index.html` is the viewer.
+- `present.html` is the presentation page for judges (press `P` for present mode, arrows
+  to move, `H` to hide the slide counter, `Esc` to leave; `#present/<id>` opens a slide).
+  The viewer links
+  to it as "The story (2 min)".
+
+## Input layouts
+
+The viewer reads exactly two layouts. Both are one row per 1/120 s, millimetres, ring frame
+(origin = ring centre). Columns are read by name, so their order does not matter. The only
+conversion is mm to m; positions and times are never transformed.
+
+| Kind | Columns |
+|---|---|
+| Track (real ball) | `frame,t_s,x_mm,y_mm,z_mm,flag,u_D_mm` |
+| Ghost (simulation) | `frame,t_s,x_mm,y_mm,z_mm` |
+
+A file with missing columns is rejected, naming the file and the missing columns. The load
+message reports rows kept, rows skipped and the row spacing, and warns when the median
+spacing is more than 1% away from 1/120 s.
+
+Track flags:
+
+| Flag | Meaning | Drawn | Compared with ghosts |
+|---|---|---|---|
+| 1 | free roll | yes | yes |
+| 4 | stopped | yes | no |
+| 5 | on the rail | yes | no |
+| 6 | touched the central mass ("hit central mass") | yes | no |
+| 0 | not found | no | no |
+| 2 | jump | no | no |
+| 3 | held | no | no |
+
+Unknown or empty flags are treated like 0. In E1, `z_mm` is empty for flags 3 and 5.
+
+The central mass is drawn at (23.4, 13.1) mm in the ring frame. Radius, angle, Lz and the
+contact circle are taken about that point. Contact (flag 6) means a horizontal distance to
+the central mass of at most (18.256 + 3.175) x 1.1 = 23.574 mm.
+
+All rig values and thresholds live in `src/config.js`.
 
 ## Run locally
 
@@ -13,61 +52,98 @@ ES modules and `fetch` need HTTP, so do not open `index.html` from disk.
 
 ```sh
 cd web
-python3 -m http.server 8000
-# open http://localhost:8000
+python -m http.server 8000 --bind 127.0.0.1
+# open http://127.0.0.1:8000
 ```
+
+## Test
+
+Tested with Node 24, no dependencies. Run from the repository root:
+
+```sh
+node --test "web/tests/*.test.js"
+```
+
+Pass the glob, not the folder: Node 24 does not accept a directory argument here.
+`data.test.js` checks every file listed in `data/manifest.json` against its SHA-256 and
+size, and against its source when the source is present.
 
 ## Deploy
 
-The `web/` folder is the whole site.
+The `web/` folder is the whole site. It is hosted on Cloudflare Pages by direct upload
+with wrangler, run from the repository root:
 
-- **Cloudflare Pages:** framework preset "None", build command empty, output directory `web`.
-- **GitHub Pages:** publish `web/` with a Pages workflow (`actions/upload-pages-artifact`
-  with `path: web`). The "Deploy from a branch" option only serves `/` or `/docs`.
+```sh
+npx wrangler pages deploy web --project-name spectersync --branch <label>
+```
+
+`--branch` is a Cloudflare label for the deployment, not a git branch. Cloudflare serves
+`present.html` at `/present`.
 
 ## Data
 
-| File | Source | Notes |
+| File | Source | SHA-256 |
 |---|---|---|
-| `data/specimen_a_K-B-02.csv` | `experiments/BOT-01/.../K-B-02/K-B-02_output.csv` | Byte-identical copy (SHA-256 `477e16ed…34ab`) |
-| `data/specimen_b_G-B-01.csv` | `experiments/BOT-01/.../G-B-01/G-B-01_output.csv` | Byte-identical copy (SHA-256 `225c3726…8b7096`) |
+| `data/E1_track.csv` | `data/ground_truth/take1/E1_track.csv` | `f82513e4…f4ecd8` |
 
-Copies exist because the source folder name has spaces and sits outside the deployed folder.
-`experiments/BOT-01` stays frozen; never edit these copies either.
+Bundled files are byte-identical copies of their sources and are listed in
+`data/manifest.json`. `.gitattributes` stores these CSVs without line-ending conversion, so
+the bytes served by the host equal the bytes in the manifest. Never edit the copies or the
+sources, and never open them in a spreadsheet and save.
 
-Both runs used Prompt B (same initial conditions: x = 0.2 m, y = 0, 10 s), so the drift
-between them compares two models of the same start state. K-B-01 also has a CSV and can be
-added with **Add another ghost CSV**.
+In E1, free roll (flag 1) is frames 605-1531 (927 rows) and contact (flag 6) starts at
+frame 1532.
 
-Users can load their own CSVs (`t,x,y`, seconds and metres, origin at the well centre,
-optional `#` header lines). Files are read in the browser and never uploaded.
+## What the numbers do and do not show
 
-## What the verification panel does and does not check
+**Drift** is the horizontal (x, y) distance between two trajectories at the same `t_s`,
+interpolated linearly between rows.
 
-- Computes Lz per unit mass (`x·vy − y·vx`, central differences) from `t,x,y`.
-- Compares it with one claim per preloaded run, quoted with its source:
-  - K-B-02: rolling resistance on, so |Lz| must not increase.
-  - G-B-01: friction declared zero, so Lz must stay constant.
-- Threshold 1% of |Lz₀|. This is a viewer threshold, looser than `TOL_L` (1e-5), because
-  the BOT-01 CSVs are rounded to 6 decimals.
-- Energy is **not** computed: these CSVs have no z, mass or energy columns. If a CSV has
-  `KE_trans`, `KE_rot` and `PE` columns (spec Requirement 4), the page shows the largest
-  single-step energy rise.
-- A passing Lz check does not mean the run is correct. BOT-01 found K-B-02 fails on other
-  points (membrane mass unused, two sign errors that cancel). The full checks belong in
-  `verify/`.
+**Acceptable error** is 2 x `u_D_mm` of the real ball at that time: twice the tracking
+uncertainty of its position. It applies to free-roll rows only. A ghost ring is green when
+its drift from the real ball is within that, red when beyond. Between two ghosts only the
+drift number is shown, with no colour.
+
+**Sync score** is the share of the focused ghost's free-roll rows that are green. It says
+how closely the ghost follows the real ball while the ball rolls freely. It does not cover
+the release, the rail or the collision, which the simulation does not model. A low score
+for an early ghost is expected; that is the point of the demo.
+
+**Physics panel** shows estimates from positions, with central differences:
+
+- Ghosts: ΔE as a share of the starting kinetic energy, with
+  E/m = 0.7·(vx² + vy² + vz²) + g·z, and ΔLz as a share of |Lz0|, with Lz taken about the
+  central mass. Without `z_mm` values only ΔLz is shown.
+- Real ball: ΔLz over the longest free-roll span only. No energy, because its `z_mm` is
+  computed from the fabric profile, not measured.
+
+These values have no pass or fail. A small ΔE or ΔLz does not prove a model correct, and
+the sync score is not a steering tolerance. The tolerance checks in
+`.kiro/steering/physics-verification.md` run in `verify/` on the full simulation output.
 
 ## Files
 
 ```
 web/
-├── index.html
-├── styles.css        # mobile first; 2 columns from 980 px
-├── data/             # bundled BOT-01 CSVs
-└── src/
-    ├── main.js       # state, UI, playback, file loading
-    ├── csv.js        # CSV parsing and validation
-    ├── analysis.js   # radius, Lz, claim checks, interpolation
-    ├── plot.js       # top-down polar canvas
-    └── charts.js     # time-series charts
+├── index.html        # viewer
+├── present.html      # presentation page
+├── styles.css, present.css
+├── package.json      # marks src/ as ES modules for Node tests
+├── data/             # bundled CSVs + manifest.json
+├── src/
+│   ├── config.js     # rig values, central mass, thresholds, flags, colours
+│   ├── csv.js        # parser for the two layouts, load messages
+│   ├── analysis.js   # sampling, free-roll span, drift, acceptable error, sync score
+│   ├── estimate.js   # ΔE and ΔLz estimates
+│   ├── plot.js       # top-down plan view
+│   ├── effects.js    # code-drawn ghost, spark
+│   ├── charts.js     # time-series charts in t_s
+│   ├── main.js       # state, file loading, playback, telemetry
+│   └── present.js    # present mode
+└── tests/            # node --test
 ```
+
+## Disclosure
+
+An earlier prototype of the viewer was built on kiro.dev during the submission period,
+outside this repository; the web-viewer spec re-implements its layout and behaviour.
