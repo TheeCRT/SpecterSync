@@ -56,13 +56,13 @@ only after every [MUST] task works.
 
 - [ ] 4. Checkpoint: `node --test "web/tests/*.test.js"` passes; ask the owner if anything is unclear
 
-- [ ] 5. Plan view and effects
-  - [ ] 5.1 Extend `plot.js`: to-scale well, rim and dashed zoomed edge, angle ticks, mm
+- [x] 5. Plan view and effects
+  - [x] 5.1 Extend `plot.js`: to-scale well, rim and dashed zoomed edge, angle ticks, mm
     rings, centre ball at the origin, solid real path, dashed ghost paths, wake, drift line,
     real-ball glow at the acceptable error, half opacity outside a trajectory's range,
     canvas footnotes
     - _Requirements: 1.5, 2.1–2.6, 5.3, 6.2_
-  - [ ] 5.2 Create `effects.js`: ghost figure drawn with canvas paths, seeded spark
+  - [x] 5.2 Create `effects.js`: ghost figure drawn with canvas paths, seeded spark
     - _Requirements: 2.7, 6.3, 1.6_
 
 - [ ] 6. Charts

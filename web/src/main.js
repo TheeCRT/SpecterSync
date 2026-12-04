@@ -1,6 +1,8 @@
 import { parseTrajectoryCsv } from "./csv.js";
 import { analyse, sampleAt, polar } from "./analysis.js";
-import { drawPolar } from "./plot.js";
+import { drawPlan } from "./plot.js";
+
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 import { drawLineChart } from "./charts.js";
 import { D_WELL_MM as WELL_DIAMETER_MM, MAX_FILE_BYTES, GHOST_COLORS as PALETTE } from "./config.js";
 
@@ -31,7 +33,7 @@ const state = {
   speed: 1,
   playing: false,
   last: 0,
-  viewR: 250,
+  viewR: 500,
 };
 let chartMappers = { r: null, d: null };
 let nextId = 1;
@@ -117,12 +119,12 @@ function render() {
   const f = focusSpecimen();
   const pair = showGhost ? driftPair() : null;
 
-  drawPolar(el.polar, {
-    viewR: state.viewR, grid: el.grid.checked, paths: el.paths.checked,
-    ghostMode: el.ghostMode.checked, t,
-    specimens: state.specimens.map((s) => ({ ...s, visible: s.visible && showGhost, focus: s.id === state.focusId })),
-    real: state.real,
-    drift: pair ? [{ a: sampleAt(pair.a.traj, t), b: sampleAt(pair.b.traj, t) }] : [],
+  drawPlan(el.polar, {
+    t, zoomM: state.viewR / 1000, grid: el.grid.checked, paths: el.paths.checked,
+    sparks: true, ghostMode: el.ghostMode.checked, playing: state.playing, now: performance.now(),
+    reducedMotion: REDUCED_MOTION,
+    ghosts: state.specimens.map((s) => ({ ...s, visible: s.visible && showGhost, focus: s.id === state.focusId })),
+    real: state.real, realVisible: true,
   });
 
   el.scrub.value = String(t);
