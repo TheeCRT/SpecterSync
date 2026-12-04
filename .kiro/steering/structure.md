@@ -12,12 +12,14 @@ SpecterSync/
 │   └── hooks/           # hook JSON files
 ├── sim/                 # simulation models (one module per scenario)
 ├── verify/              # verification checks run by hooks
+├── mcp_server/          # MCP server that gives Kiro the measured rig inputs (no trajectories)
 ├── vision/              # footage → trajectory extraction
 ├── web/                 # overlay viewer
 ├── data/
 │   ├── rig/             # rig_params.yaml (measured values, with date and method)
 │   ├── profile/         # measured membrane profile z(r)
 │   └── ground_truth/    # trajectories extracted from footage — READ ONLY
+│       └── take1/       # Take 1 runs E1-E10 (added after the recorded Kiro runs)
 ├── experiments/
 │   └── BOT-01/          # go/no-go experiment (completed, frozen)
 └── docs/                # public documentation for judges

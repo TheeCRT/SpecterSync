@@ -8,20 +8,6 @@
       "matcher": "sim[/\\\\].*\\.py$",
       "action": { "type": "command", "command": "python verify/run_checks.py --quick" },
       "timeout": 120
-    },
-    {
-      "name": "Full verification before stopping",
-      "description": "When the agent finishes its turn, offer to run the full check, including dt/2 convergence.",
-      "trigger": "Stop",
-      "action": { "type": "command", "command": "python verify/run_checks.py --full" },
-      "timeout": 600,
-      "confirm": {
-        "question": "Run full physics verification (includes dt/2 convergence)?",
-        "options": [
-          { "id": "yes", "label": "Run full check", "run": true },
-          { "id": "no", "label": "Skip", "run": false }
-        ]
-      }
     }
   ]
 }

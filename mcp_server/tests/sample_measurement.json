@@ -1,0 +1,20 @@
+{
+  "_note": "DUMMY TEST DATA - not real rig measurements",
+  "rig": {
+    "ring_outer_diameter_m": 3.0,
+    "ring_inner_diameter_m": 4.0,
+    "ring_thickness_m": 5.0
+  },
+  "central_mass_kg": 1.0,
+  "orbiting_ball_mass_kg": 2.0,
+  "membrane_profile": {
+    "description": "z(r) values in meters",
+    "data": []
+  },
+  "initial_conditions": {
+    "x0_m": 6.0,
+    "y0_m": 7.0,
+    "vx0_m_s": 8.0,
+    "vy0_m_s": 9.0
+  }
+}
