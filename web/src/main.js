@@ -3,6 +3,7 @@
 import { parseTrajectoryCsv } from "./csv.js";
 import { sampleAt, inRange, polar, freeAt, freeSpan, isShown, acceptableError, syncScore } from "./analysis.js";
 import { estimatePhysics } from "./estimate.js";
+import { formatStamp, fileTitle } from "./meta.js";
 import { drawPlan, realPosAt } from "./plot.js";
 import { drawChart } from "./charts.js";
 import {
@@ -80,17 +81,19 @@ function orderGhosts() {
   state.ghosts.forEach((g, i) => (g.color = GHOST_COLORS[i % GHOST_COLORS.length]));
 }
 
-function addTraj(traj) {
+// info: { source, updated } from the manifest for a bundled file; empty for a file the user loads.
+function addTraj(traj, info = {}) {
+  const meta = { source: info.source ?? null, updated: info.updated ?? null };
   if (traj.kind === "track") {
     const span = freeSpan(traj);
-    state.real = { file: traj.file, traj, visible: true, span, est: span ? estimatePhysics(span.traj) : null };
+    state.real = { file: traj.file, ...meta, traj, visible: true, span, est: span ? estimatePhysics(span.traj) : null };
     // With a real ball loaded, show only the focused ghost by default (Req 3.10).
     state.ghosts.forEach((g) => (g.visible = g.id === state.focusId));
     return;
   }
   const existing = state.ghosts.find((g) => g.label === traj.label);
   const g = existing ?? { id: nextId++, visible: true };
-  Object.assign(g, { label: traj.label, file: traj.file, traj, est: estimatePhysics(traj) });
+  Object.assign(g, { label: traj.label, file: traj.file, ...meta, traj, est: estimatePhysics(traj) });
   if (!existing) {
     state.ghosts.push(g);
     if (state.focusId == null) state.focusId = g.id;
@@ -144,11 +147,18 @@ function focusGhost() {
   return state.ghosts.find((g) => g.id === state.focusId) ?? null;
 }
 
+// " · updated 4 Dec 2026, 22:17 (UTC+7)" for a bundled file with a valid time, else "".
+function updatedNote(item) {
+  const when = formatStamp(item.updated);
+  return when ? ` · updated ${when}` : "";
+}
+
 function buildList() {
   const r = state.real;
   el.realStatus.textContent = r
-    ? `${r.file} · ${r.traj.t.length} rows${r.span ? ` · free roll frames ${r.span.frameFrom}–${r.span.frameTo}` : ""}`
+    ? `${r.file} · ${r.traj.t.length} rows${r.span ? ` · free roll frames ${r.span.frameFrom}–${r.span.frameTo}` : ""}${updatedNote(r)}`
     : "waiting for track file";
+  el.realStatus.title = r ? fileTitle(r.file, r.source, r.updated) : "";
   el.specList.replaceChildren();
   if (!state.ghosts.length) {
     const p = document.createElement("p");
@@ -159,6 +169,7 @@ function buildList() {
   for (const g of state.ghosts) {
     const row = document.createElement("div");
     row.className = "spec" + (g.id === state.focusId ? " is-focus" : "") + (g.visible ? "" : " is-off");
+    row.title = fileTitle(g.file, g.source, g.updated);
     const focus = document.createElement("label");
     const radio = document.createElement("input");
     radio.type = "radio";
@@ -181,7 +192,7 @@ function buildList() {
     name.textContent = `Ghost ${g.label}`;
     const meta = document.createElement("span");
     meta.className = "meta";
-    meta.textContent = `${g.file} · ${g.traj.t.length} rows`;
+    meta.textContent = `${g.file} · ${g.traj.t.length} rows${updatedNote(g)}`;
     text.append(name, meta);
     focus.append(radio, sw, text);
     const vis = document.createElement("input");
@@ -535,7 +546,7 @@ document.querySelectorAll("svg[data-web]").forEach((svg) => {
         const r = await fetch(`data/${f.file}`);
         if (!r.ok) throw new Error(`data/${f.file}: HTTP ${r.status}`);
         const traj = parseTrajectoryCsv(await r.text(), f.file);
-        addTraj(traj);
+        addTraj(traj, { source: f.source, updated: f.updated });
         addMessage(`${f.file} (bundled): ${describeLoad(traj)}`);
       } catch (e) {
         addMessage(e.message, true);

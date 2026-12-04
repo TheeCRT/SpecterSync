@@ -94,7 +94,10 @@ together; `tests/version.test.js` fails if they disagree.
 | `data/E1_track.csv` | `data/ground_truth/take1/E1_track.csv` | `f82513e4…f4ecd8` |
 
 Bundled files are byte-identical copies of their sources and are listed in
-`data/manifest.json`. `.gitattributes` stores these CSVs without line-ending conversion, so
+`data/manifest.json` (`file`, `kind`, `label`, `source`, `sha256`, `bytes`, `updated`).
+`updated` is the commit time that added the file, ISO 8601 with its offset; the viewer
+shows it next to each file in that offset, and hovering a file shows its name, source and
+update time. `.gitattributes` stores these CSVs without line-ending conversion, so
 the bytes served by the host equal the bytes in the manifest. Never edit the copies or the
 sources, and never open them in a spreadsheet and save.
 

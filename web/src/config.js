@@ -39,7 +39,7 @@ export const MAX_FREE_GAP_ROWS = 1.5; // two flag-1 rows further apart than this
 // Site version, shown in the footer of index.html and present.html (as static text, so it
 // shows without JavaScript). tests/version.test.js fails if the pages disagree with this.
 // Patch (1.0.x): fixes, wording, layout, bundled data. Minor (1.x.0): a new feature.
-export const VERSION = "1.0.4";
+export const VERSION = "1.1.0";
 
 // Limits.
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
