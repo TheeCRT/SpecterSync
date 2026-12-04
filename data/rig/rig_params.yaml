@@ -1,0 +1,44 @@
+# 10 balls weighed together = 10.4 g, scale resolution 0.1 g
+m_orbit: 0.00104
+
+d_orbit: 0.00635
+
+m_central: 0.1982
+
+d_central: 0.036512
+
+# ring inner diameter 1,000 mm; camera check 500.6 +- 1.2 mm
+R_clamp: 0.5
+
+# energy lost per metre rolled / (m g); free-roll segments of Take 1 E3-E10; rolling-resistance force = mu_rr m g opposite to velocity
+mu_rr: 0.021
+
+u_mu_rr: 0.001
+
+# ring centre seen from the well axis; the central mass sits 26.8 mm off the ring centre
+ring_centre_xy: [-0.02337, -0.01311]
+
+dissipation: true
+
+# membrane surface height vs ring plane. table_r_z_m is a derived table of [r_m, z_m] pairs every 1 mm from 0 to 0.530 m: 0-0.335 m = shape-preserving (PCHIP) interpolation of the measured points; 0.336-0.494 m NOT measured (laser too faint) = straight line from (0.3354, -0.02327) to (0.495, 0); 0.495-0.530 m NOT measured = set to 0. No smoothing. Measured points are in r_measured_m/z_measured_m (laser line, clip D, k = 1.145 from the 0/20/40 mm step check; its last point (0.495, 0) is the assumed end of the straight line, not a laser reading). Left/right asymmetry 1.5-2 mm.
+surface: {type: measured, file: data/profile/profile_take1.csv}
+
+# run E1 at the rail exit; velocity from a linear fit over the first frames; u_speed = spread of v0 over 9 runs released the same way
+x0: -0.400121
+
+y0: 0.085265
+
+vx0: 0.04954
+
+vy0: -0.749022
+
+dt: null
+
+t_max: 15.0
+
+contact_factor: 1.1
+
+output_rate_hz: 120
+
+# time and frame of the rail exit in the E1 video, used only to line up the ghost with the footage
+export: {t0_s: 5.041666666666667, frame0: 605}
