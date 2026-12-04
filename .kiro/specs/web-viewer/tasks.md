@@ -98,14 +98,14 @@ only after every [MUST] task works.
     - _Requirements: 13.1, 13.2_
 
 - [ ] 10. Bundle the real files (after they arrive, about 18:00–19:00)
-  - [ ] 10.1 (E1 and ghost_v0 done; ghost_v0 SHA-256 8b6f011b, 628 rows, frames 605-1232; E1: SHA-256 f82513e4…f4ecd8, data pack K11_041226; L1, L2, L3 pending) Byte-copy `E1_track.csv` and `ghost_v0`, `ghost_L1`, `ghost_L2`, `ghost_L3`
+  - [ ] 10.1 (E1, ghost_v0 and ghost_L1 done; ghost_v0 SHA-256 8b6f011b, 628 rows, frames 605-1232; ghost_L1 SHA-256 ea74e063, 1210 rows, frames 605-1814; E1: SHA-256 f82513e4…f4ecd8, data pack K11_041226; L2, L3 pending) Byte-copy `E1_track.csv` and `ghost_v0`, `ghost_L1`, `ghost_L2`, `ghost_L3`
     into `web/data/`; write `manifest.json` with source path, SHA-256 and size; never
     edit the copies or the sources
     - _Requirements: 13.3, 13.6_
   - [x] 10.2 Create `web/tests/data.test.js` checking every manifest entry against the copy
     and, when present, the source
     - _Requirements: 13.3_
-  - [ ] 10.3 (E1: 2112 rows, 0 skipped, flags 1: 927, 3: 562, 4: 455, 5: 43, 6: 125; ghost_v0: 628 rows, 0 skipped, 120 Hz; v0 ends at frame 1232, before E1 free roll ends at 1531, reported to the owner; L1, L2, L3 pending) Load the page and record each file's load message (rows kept, skipped, row
+  - [ ] 10.3 (E1: 2112 rows, 0 skipped, flags 1: 927, 3: 562, 4: 455, 5: 43, 6: 125; ghost_v0: 628 rows, 0 skipped, 120 Hz; v0 ends at frame 1232, before E1 free roll ends at 1531, reported to the owner; ghost_L1: 1210 rows, 0 skipped, 120 Hz; L2, L3 pending) Load the page and record each file's load message (rows kept, skipped, row
     spacing); report anything unexpected to the owner instead of changing the data
     - _Requirements: 3.7, 3.8_
 
