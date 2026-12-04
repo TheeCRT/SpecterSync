@@ -57,7 +57,7 @@ code { font-family: var(--mono); font-size: 0.9em; color: #cfc6ff; }
 /* Plan view and side panels. The sticky plan view is bounded by this box, so it never
    slides over the charts below. */
 .panes { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-.col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.col { display: grid; gap: 16px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .col-charts { grid-template-columns: minmax(0, 1fr); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; backdrop-filter: blur(6px); }
 .eyebrow { margin: 0 0 10px; font: 600 12px/1.2 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
