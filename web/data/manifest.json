@@ -23,6 +23,14 @@
       "source": "runs/ghost/ghost_L1.csv",
       "sha256": "ea74e0632dec2df47bd519bec636201bd129ae952e83c4cd5c58adc83f20791a",
       "bytes": 114783
+    },
+    {
+      "file": "ghost_L2.csv",
+      "kind": "ghost",
+      "label": "L2",
+      "source": "runs/ghost/ghost_L2.csv",
+      "sha256": "94227aff6f7433c1b3c41715e098035068fbff46f39045161a5b1502b23ae02a",
+      "bytes": 114689
     }
   ]
 }
