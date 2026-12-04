@@ -54,6 +54,9 @@ code { font-family: var(--mono); font-size: 0.9em; color: #cfc6ff; }
 
 /* layout: single column first, two columns on wide screens */
 .layout { display: grid; gap: 16px; margin-top: 20px; grid-template-columns: minmax(0, 1fr); }
+/* Plan view and side panels. The sticky plan view is bounded by this box, so it never
+   slides over the charts below. */
+.panes { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .col-charts { grid-template-columns: minmax(0, 1fr); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; backdrop-filter: blur(6px); }
@@ -153,9 +156,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
 
 /* desktop: stage left (sticky), details right, charts underneath */
 @media (min-width: 980px) {
-  .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-  .col-stage { position: sticky; top: 16px; }
-  .col-charts { grid-column: 1 / -1; }
+  .panes { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .col-stage { position: sticky; top: 16px; z-index: 2; }
   .toggles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #polar { max-height: calc(100vh - 360px); min-height: 280px; }
 }
