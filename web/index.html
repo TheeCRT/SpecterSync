@@ -107,7 +107,7 @@
           <label class="btn btn-wide">Load ground truth CSV<input type="file" id="gtFile" accept=".csv,text/csv" hidden /></label>
           <label class="btn btn-wide">Add another ghost CSV<input type="file" id="ghostFile" accept=".csv,text/csv" hidden /></label>
           <p class="error" id="fileError" role="alert" hidden></p>
-          <p class="fine">Files are read in your browser and never uploaded. Expected columns: <code>t,x,y</code> in seconds and metres, origin at the well centre.</p>
+          <p class="fine">Files are read in your browser and never uploaded. Accepted layouts, 120 Hz, mm, origin at the ring centre: track file <code>frame,t_s,x_mm,y_mm,z_mm,flag,u_D_mm</code> and ghost file <code>frame,t_s,x_mm,y_mm,z_mm</code>.</p>
           <details class="foot-overlay">
             <summary>Footage overlay (optional)</summary>
             <p class="fine">Not available yet. It needs a camera calibration on the membrane plane, which has not been done. Footage is hosted outside git.</p>

@@ -282,7 +282,13 @@ for (const [canvas, key] of [[el.chartR, "r"], [el.chartD, "d"]]) {
 
 async function readFile(file) {
   if (file.size > MAX_FILE_BYTES) throw new Error(`${file.name}: file is larger than 20 MB.`);
-  return parseTrajectoryCsv(await file.text(), file.name);
+  const traj = parseTrajectoryCsv(await file.text(), file.name);
+  // Never skip rows silently (Requirement 3.7, 3.8).
+  const notes = [];
+  if (traj.skipped) notes.push(`${traj.skipped} of ${traj.rows} rows skipped`);
+  if (traj.dtNote) notes.push(traj.dtNote);
+  if (notes.length) showError(`${traj.file}: ${notes.join("; ")}.`);
+  return traj;
 }
 
 el.gtFile.addEventListener("change", async () => {
@@ -309,7 +315,7 @@ el.ghostFile.addEventListener("change", async () => {
   if (!file) return;
   try {
     const traj = await readFile(file);
-    addSpecimen({ label: `Ghost ${state.specimens.length + 1}`, run: file.name, traj });
+    addSpecimen({ label: traj.label, run: file.name, traj });
     render();
   } catch (e) {
     showError(e.message);

@@ -216,7 +216,7 @@ within 1e-6 % of zero, for any radius in 0.03–0.5 m and speed in 0.05–1 m/s.
 - Video errors keep the trajectories on screen.
 
 ## Testing Strategy
-- `web/tests/*.test.js`, run with `node --test web/tests/` (Node ≥ 20, no packages).
+- `web/tests/*.test.js`, run with `node --test "web/tests/*.test.js"` (Node ≥ 21 for the glob, no packages).
 - Example tests for each pure module run on small inline CSV strings in both layouts,
   including an E1-style file with empty `z_mm` and the columns in a different order.
 - Property tests use a small seeded random generator in the test folder, 200 cases each,

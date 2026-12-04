@@ -22,12 +22,12 @@ only after every [MUST] task works.
     limits, colours and `BUNDLED_GHOST_ORDER`
     - _Requirements: 6.1, 13.5_
 
-- [ ] 2. CSV parser for the two layouts
-  - [ ] 2.1 Rewrite `csv.js` per the design: column row after `#` lines, exact names,
+- [x] 2. CSV parser for the two layouts
+  - [x] 2.1 Rewrite `csv.js` per the design: column row after `#` lines, exact names,
     required columns, track/ghost detection, read by column index, empty `z_mm` as `NaN`,
     mm → m only, skipped-row count, `dtNote`, label from tag
     - _Requirements: 3.2–3.9, 4.1_
-  - [ ] 2.2 Example tests in `web/tests/csv.test.js`: a ghost file, an E1-style track file
+  - [x] 2.2 Example tests in `web/tests/csv.test.js`: a ghost file, an E1-style track file
     with empty `z_mm`, the same file with columns reordered, a missing column, a file with
     non-increasing `t_s`, a file at 100 Hz
     - _Requirements: 3.2–3.8_
@@ -49,7 +49,7 @@ only after every [MUST] task works.
   - [ ]* 3.4 Property tests for properties 6–10
     - _Requirements: 5.2, 6.1, 7.1, 8.1_
 
-- [ ] 4. Checkpoint: `node --test web/tests/` passes; ask the owner if anything is unclear
+- [ ] 4. Checkpoint: `node --test "web/tests/*.test.js"` passes; ask the owner if anything is unclear
 
 - [ ] 5. Plan view and effects
   - [ ] 5.1 Extend `plot.js`: to-scale well, rim and dashed zoomed edge, angle ticks, mm
