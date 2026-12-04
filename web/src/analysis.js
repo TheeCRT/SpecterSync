@@ -2,10 +2,6 @@
 
 export const RAD2DEG = 180 / Math.PI;
 
-// Viewer threshold for the Lz checks. The BOT-01 CSVs are rounded to 6 decimals, so this is
-// NOT the spec tolerance TOL_L (1e-5), which applies to simulation output at full precision.
-export const LZ_VIEW_TOL = 1e-2;
-
 export function analyse(traj) {
   const { t, x, y } = traj;
   const n = t.length;
@@ -63,27 +59,4 @@ export function polar(p) {
   let a = Math.atan2(p.y, p.x) * RAD2DEG;
   if (a < 0) a += 360;
   return { r: Math.hypot(p.x, p.y), angleDeg: a };
-}
-
-// Claim checks. `claim` comes from a declared claim with a cited source (see main.js).
-// Returns { status: "pass" | "fail" | "na", lines: [...] }.
-export function checkClaim(claim, a) {
-  const pct = (v) => `${(v * 100).toFixed(2)}%`;
-  const lines = [];
-  lines.push(`Lz (per unit mass) change: ${pct(a.lzChangeFrac)}`);
-  lines.push(`Largest single-step rise of |Lz|: ${pct(a.maxRiseFrac)} of |Lz₀| (limit ${pct(LZ_VIEW_TOL)})`);
-
-  if (a.energy) {
-    lines.push(`Max single-step energy rise: ${a.energy.maxStepRise.toExponential(2)} J`);
-  } else {
-    lines.push("Energy: not computed. This CSV has only t, x, y; energy needs z(r), mass and the KE/PE columns.");
-  }
-
-  if (!claim) return { status: "na", lines };
-
-  let ok;
-  if (claim.expect === "lz_non_increasing") ok = a.maxRiseFrac <= LZ_VIEW_TOL;
-  else if (claim.expect === "lz_conserved") ok = Math.abs(a.lzChangeFrac) <= LZ_VIEW_TOL;
-  else return { status: "na", lines };
-  return { status: ok ? "pass" : "fail", lines };
 }

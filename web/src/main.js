@@ -1,38 +1,11 @@
 import { parseTrajectoryCsv } from "./csv.js";
-import { analyse, sampleAt, polar, checkClaim } from "./analysis.js";
+import { analyse, sampleAt, polar } from "./analysis.js";
 import { drawPolar } from "./plot.js";
 import { drawLineChart } from "./charts.js";
+import { D_WELL_MM as WELL_DIAMETER_MM, MAX_FILE_BYTES, GHOST_COLORS as PALETTE } from "./config.js";
 
-const WELL_DIAMETER_MM = 1000; // product.md
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const PALETTE = ["#a56bff", "#6b9bff", "#ff7bd5", "#f2d45c", "#7be0ff"];
-
-// Preloaded specimens: BOT-01 runs (frozen). Claims are quoted from the run's own code or
-// the BOT-01 results file, never invented here.
-const PRELOADED = [
-  {
-    label: "Specimen A",
-    run: "K-B-02",
-    file: "data/specimen_a_K-B-02.csv",
-    claim: {
-      text: "rolling resistance is on (mu_roll = 0.002), so |Lz| should never increase.",
-      source: "K-B-02_sim.py, mu_roll",
-      expect: "lz_non_increasing",
-    },
-    verdict: "Fails: membrane mass declared but not used; two sign errors cancel out.",
-  },
-  {
-    label: "Specimen B",
-    run: "G-B-01",
-    file: "data/specimen_b_G-B-01.csv",
-    claim: {
-      text: "friction is declared zero, so Lz should stay constant.",
-      source: "BOT-01_blind_results.md, G-B-01 row",
-      expect: "lz_conserved",
-    },
-    verdict: "Fails B3 only: friction declared zero.",
-  },
-];
+// Bundled files are listed in data/manifest.json (path, source, SHA-256).
+const MANIFEST = "data/manifest.json";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -77,11 +50,11 @@ function recomputeEnd() {
   state.t = Math.min(state.t, state.tEnd);
 }
 
-function addSpecimen({ label, run, traj, claim, verdict }) {
+function addSpecimen({ label, run, traj }) {
   const id = nextId++;
   state.specimens.push({
     id, label, run, traj, a: analyse(traj),
-    color: PALETTE[(id - 1) % PALETTE.length], visible: true, claim: claim ?? null, verdict: verdict ?? null,
+    color: PALETTE[(id - 1) % PALETTE.length], visible: true,
   });
   if (state.focusId == null) state.focusId = id;
   recomputeEnd();
@@ -222,16 +195,12 @@ function renderVerify(f) {
     el.checkLines.replaceChildren();
     return;
   }
-  const res = checkClaim(f.claim, f.a);
   const n = f.a.n;
-  el.verifyChip.textContent = { pass: "CLAIM HOLDS · Lz", fail: "CLAIM CONTRADICTED · Lz", na: "NO CLAIM TO CHECK" }[res.status];
-  el.verifyChip.className = "chip " + (res.status === "na" ? "" : res.status);
-
-  el.claimText.textContent = f.claim
-    ? `${f.label} (${f.run}) declares: ${f.claim.text} Source: ${f.claim.source}.`
-    : `${f.label} (${f.run}): no declared claim is attached to this file, so nothing is judged. The numbers below are measurements only.`;
-  el.verdictText.hidden = !f.verdict;
-  el.verdictText.textContent = f.verdict ? `BOT-01 review verdict for ${f.run}: ${f.verdict} This panel checks only one claim.` : "";
+  el.verifyChip.textContent = "ESTIMATE ONLY";
+  el.verifyChip.className = "chip";
+  el.claimText.textContent = `${f.label} (${f.run}): estimated from positions. Nothing is judged here.`;
+  el.verdictText.hidden = true;
+  el.verdictText.textContent = "";
 
   const lines = [
     "Lz / m = x·vy − y·vx",
@@ -244,13 +213,7 @@ function renderVerify(f) {
   }
   el.eqBlock.textContent = lines.join("\n");
 
-  el.checkLines.replaceChildren(
-    ...res.lines.map((text) => {
-      const li = document.createElement("li");
-      li.textContent = text;
-      return li;
-    }),
-  );
+  el.checkLines.replaceChildren();
 }
 
 // Icons are drawn with CSS, so they do not depend on the font having ▶ or ❚❚.
@@ -360,11 +323,15 @@ window.addEventListener("resize", render);
 (async function boot() {
   el.viewRVal.textContent = `${state.viewR} mm`;
   try {
-    for (const p of PRELOADED) {
-      const res = await fetch(p.file);
-      if (!res.ok) throw new Error(`${p.file}: HTTP ${res.status}`);
-      addSpecimen({ label: p.label, run: p.run, traj: parseTrajectoryCsv(await res.text(), p.file), claim: p.claim, verdict: p.verdict });
+    const res = await fetch(MANIFEST);
+    if (!res.ok) throw new Error(`${MANIFEST}: HTTP ${res.status}`);
+    const { files = [] } = await res.json();
+    for (const f of files) {
+      const r = await fetch(`data/${f.file}`);
+      if (!r.ok) throw new Error(`data/${f.file}: HTTP ${r.status}`);
+      addSpecimen({ label: f.label ?? f.file, run: f.file, traj: parseTrajectoryCsv(await r.text(), f.file) });
     }
+    if (!files.length) el.telNote.textContent = "No bundled files yet. Load a track file or a ghost file to start.";
   } catch (e) {
     showError(`Could not load the bundled data (${e.message}). Serve this folder over HTTP (for example: python3 -m http.server) instead of opening the file directly.`);
   }

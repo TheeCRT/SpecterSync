@@ -9,15 +9,15 @@ only after every [MUST] task works.
 
 ## Tasks
 
-- [ ] 1. Groundwork
-  - [ ] 1.1 Add `.gitattributes` marking `web/data/*.csv`, `data/ground_truth/**/*.csv` and
+- [x] 1. Groundwork
+  - [x] 1.1 Add `.gitattributes` marking `web/data/*.csv`, `data/ground_truth/**/*.csv` and
     `runs/ghost/*.csv` as `-text`
     - _Requirements: 13.4_
-  - [ ] 1.2 Remove the bundled BOT-01 copies from `web/data/` and the BOT-01 claim check
+  - [x] 1.2 Remove the bundled BOT-01 copies from `web/data/` and the BOT-01 claim check
     from `analysis.js` and `main.js`; add an empty `web/data/manifest.json`
     (`{ "files": [] }`)
     - _Requirements: 3.2, 13.3_
-  - [ ] 1.3 Add `web/package.json` (`private`, `type: module`, nothing else) and
+  - [x] 1.3 Add `web/package.json` (`private`, `type: module`, nothing else) and
     `web/src/config.js` with rig values, physics constants, time base, viewer thresholds,
     limits, colours and `BUNDLED_GHOST_ORDER`
     - _Requirements: 6.1, 13.5_

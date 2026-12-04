@@ -1,0 +1,5 @@
+# Trajectory CSVs are stored byte for byte. Ground truth must never be rewritten,
+# and the bundled copies must match their SHA-256 in web/data/manifest.json.
+web/data/*.csv -text
+data/ground_truth/**/*.csv -text
+runs/ghost/*.csv -text

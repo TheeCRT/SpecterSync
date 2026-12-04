@@ -71,7 +71,7 @@
           <h2 class="eyebrow">Legend</h2>
           <ul>
             <li><i class="sw sw-real"></i><div><strong>Physical ground truth</strong><span>Real ball tracked from 120 fps footage (OpenCV). Not loaded yet.</span></div></li>
-            <li><i class="sw sw-ghost"></i><div><strong>Trajectory ghost</strong><span>Position from an AI-written physics simulation (BOT-01 run).</span></div></li>
+            <li><i class="sw sw-ghost"></i><div><strong>Trajectory ghost</strong><span>Position from an AI-written physics simulation (ghost export).</span></div></li>
             <li><i class="sw sw-drift"></i><div><strong>Spatial drift vector</strong><span>Distance between two ghosts, or a ghost and the real ball when one is loaded.</span></div></li>
           </ul>
         </section>
@@ -97,7 +97,7 @@
           <p class="verdict" id="verdictText" hidden></p>
           <pre class="eq" id="eqBlock"></pre>
           <ul class="checks" id="checkLines"></ul>
-          <p class="fine">Checks one consequence of the claim from the CSV (t, x, y). The full checks live in <code>verify/</code> (not built yet). Viewer threshold 1% is looser than the spec's TOL_L because these CSVs are rounded.</p>
+          <p class="fine">Estimates from positions only, with no pass or fail. The steering-tolerance checks run in <code>verify/</code> on the full simulation output.</p>
         </section>
 
         <section class="card specimens" aria-label="Specimens and data">
@@ -127,7 +127,7 @@
       </div>
     </main>
 
-    <footer class="foot">Runs fully from recorded data: no hardware, login or network needed once loaded. Built for Kiroween 2026 with Kiro. Ghost data: BOT-01 runs K-B-02 and G-B-01 (<code>experiments/BOT-01</code>).</footer>
+    <footer class="foot">Runs fully from recorded data: no hardware, login or network needed once loaded. Built for Kiroween 2026 with Kiro.</footer>
   </div>
   <script type="module" src="src/main.js"></script>
 </body>
