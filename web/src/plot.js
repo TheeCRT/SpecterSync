@@ -9,6 +9,8 @@ import { drawGhostFigure, drawSpark } from "./effects.js";
 
 const OK = "#52E3A4";
 const BAD = "#FF6B8A";
+const LEFT_NOTE = "MARKERS NOT TO SCALE · RINGS: mm FROM CENTRAL MASS";
+const ZOOM_NOTE_WIDEST = "ZOOMED · VIEW EDGE 0000 mm · RIM 500 mm OFF-SCREEN";
 
 // Size a canvas to its CSS box at device pixel ratio. Returns the CSS-pixel size.
 export function fitCanvas(canvas) {
@@ -55,9 +57,17 @@ export function drawPlan(canvas, view) {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
   const k = Math.min(w, h) / 640;
-  const half = Math.min(w, h) / 2;
+  // Footnotes: one line when both fit side by side (checked against the longer, zoomed
+  // right note so the layout does not jump while zooming), else two lines in a band kept
+  // clear of the dial and its 270° label.
+  ctx.font = `${9 * Math.max(1, k)}px ui-monospace, Consolas, monospace`;
+  const lineH = 13 * Math.max(1, k);
+  const notesFit =
+    ctx.measureText(LEFT_NOTE).width + ctx.measureText(ZOOM_NOTE_WIDEST).width + 24 * k <= w - 28 * k;
+  const foot = notesFit ? 0 : 2 * lineH;
+  const half = Math.min(w, h - foot) / 2;
   const cx = w / 2;
-  const cy = h / 2;
+  const cy = (h - foot) / 2;
   const sc = (half * 0.82) / view.zoomM; // px per metre
   const P = (x, y) => [cx + x * sc, cy - y * sc];
 
@@ -380,16 +390,13 @@ export function drawPlan(canvas, view) {
   ctx.font = `${9 * Math.max(1, k)}px ui-monospace, Consolas, monospace`;
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#8F86AE";
+  const rightNote = zoomed
+    ? `ZOOMED · VIEW EDGE ${Math.round((dialPx / sc) * 1000)} mm · RIM ${Math.round(R_WELL_M * 1000)} mm OFF-SCREEN`
+    : `OUTER CIRCLE = RIM · r = ${Math.round(R_WELL_M * 1000)} mm`;
   ctx.textAlign = "left";
-  ctx.fillText("MARKERS NOT TO SCALE · RINGS: mm FROM CENTRAL MASS", 14 * k, h - 10 * k);
+  ctx.fillText(LEFT_NOTE, 14 * k, h - 10 * k - (notesFit ? 0 : lineH));
   ctx.textAlign = "right";
   ctx.fillStyle = zoomed ? "#FFB36B" : "#8F86AE";
-  ctx.fillText(
-    zoomed
-      ? `ZOOMED · VIEW EDGE ${Math.round((dialPx / sc) * 1000)} mm · RIM ${Math.round(R_WELL_M * 1000)} mm OFF-SCREEN`
-      : `OUTER CIRCLE = RIM · r = ${Math.round(R_WELL_M * 1000)} mm`,
-    w - 14 * k,
-    h - 10 * k,
-  );
+  ctx.fillText(rightNote, w - 14 * k, h - 10 * k);
   return { comparison };
 }

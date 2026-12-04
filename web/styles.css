@@ -70,7 +70,7 @@ code { font-family: var(--mono); font-size: 0.9em; color: #cfc6ff; }
 /* stage */
 .stage-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; font: 11px/1.5 var(--mono); color: var(--muted); letter-spacing: 0.08em; }
 .grid-flag { color: var(--warn); text-align: right; }
-#polar { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 78vh; margin: 8px auto 0; touch-action: none; }
+#polar { display: block; width: 100%; aspect-ratio: 1 / 1.09; max-height: 78vh; margin: 8px auto 0; touch-action: none; }
 .time-row { margin-top: 10px; }
 input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
 .time-labels { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
@@ -152,6 +152,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
   .page { padding-left: 24px; padding-right: 24px; }
   .toggles { grid-template-columns: repeat(4, auto); justify-content: start; gap: 8px 22px; }
   .col-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Phones get a slightly taller canvas for the two-line footnotes; here they fit on one. */
+  #polar { aspect-ratio: 1 / 1; }
 }
 
 /* desktop: stage left (sticky), details right, charts underneath */

@@ -54,7 +54,7 @@ only after every [MUST] task works.
     → 6) showing that flag 6 rows do not change the score
     - _Requirements: 7.4, 8.1, 14.1, 14.5–14.7_
 
-- [ ] 4. Checkpoint: `node --test "web/tests/*.test.js"` passes; ask the owner if anything is unclear
+- [x] 4. Checkpoint: `node --test "web/tests/*.test.js"` passes; ask the owner if anything is unclear
 
 - [x] 5. Plan view and effects
   - [x] 5.1 Extend `plot.js`: to-scale well, rim and dashed zoomed edge, angle ticks, mm
@@ -89,11 +89,11 @@ only after every [MUST] task works.
 - [ ] 8. Checkpoint: check in a browser with test files in both layouts (made in the test
   folder, never bundled) at desktop and phone width; ask the owner to look
 
-- [ ] 9. Deployment (Cloudflare Pages)
-  - [ ] 9.1 Owner: choose direct upload or Git integration and the project name; log in to
+- [x] 9. Deployment (Cloudflare Pages)
+  - [x] 9.1 (direct upload with wrangler, project `spectersync`) Owner: choose direct upload or Git integration and the project name; log in to
     Cloudflare (`npx wrangler login`) or connect the repository
     - _Requirements: 13.2_
-  - [ ] 9.2 Publish `web/` with no build command; confirm the public HTTPS URL opens the
+  - [x] 9.2 (live at the `feat-web-viewer` alias; production URL pending the owner) Publish `web/` with no build command; confirm the public HTTPS URL opens the
     viewer and loads `data/manifest.json`; add the deploy command to `web/README.md`
     - _Requirements: 13.1, 13.2_
 
@@ -105,7 +105,7 @@ only after every [MUST] task works.
   - [x] 10.2 Create `web/tests/data.test.js` checking every manifest entry against the copy
     and, when present, the source
     - _Requirements: 13.3_
-  - [ ] 10.3 Load the page and record each file's load message (rows kept, skipped, row
+  - [ ] 10.3 (E1: 2112 rows, 0 skipped, flags 1: 927, 3: 562, 4: 455, 5: 43, 6: 125; ghost_v0: 628 rows, 0 skipped, 120 Hz; v0 ends at frame 1232, before E1 free roll ends at 1531, reported to the owner; L1, L2, L3 pending) Load the page and record each file's load message (rows kept, skipped, row
     spacing); report anything unexpected to the owner instead of changing the data
     - _Requirements: 3.7, 3.8_
 
