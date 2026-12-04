@@ -4,6 +4,9 @@ Static, responsive page that plays back recorded trajectories: the AI-written si
 ("ghosts") and, once it exists, the real ball tracked from footage. No build step, no
 backend, no login, no runtime API.
 
+`present.html` is the presentation page for judges (press `P` for present mode); it links
+back to the viewer.
+
 ## Run locally
 
 ES modules and `fetch` need HTTP, so do not open `index.html` from disk.
