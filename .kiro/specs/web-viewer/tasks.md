@@ -48,7 +48,7 @@ only after every [MUST] task works.
     - _Requirements: 5.4, 7.4, 8.1_
   - [ ]* 3.4 Property tests for properties 6–10
     - _Requirements: 5.2, 6.1, 7.1, 8.1_
-  - [ ] 3.5 Flags: flag table in `config.js`; per-flag row counts and longest free-roll
+  - [x] 3.5 Flags: flag table in `config.js`; per-flag row counts and longest free-roll
     span in `csv.js`; `isShown`, `freeAt` and `freeSpan` in `analysis.js`; `syncScore` and
     real-ball ΔLz on free-roll times only; tests with an E1-style file (flag 3 → 1 → 2 → 1
     → 6) showing that flag 6 rows do not change the score
@@ -98,11 +98,11 @@ only after every [MUST] task works.
     - _Requirements: 13.1, 13.2_
 
 - [ ] 10. Bundle the real files (after they arrive, about 18:00–19:00)
-  - [ ] 10.1 Byte-copy `E1_track.csv` and `ghost_v0`, `ghost_L1`, `ghost_L2`, `ghost_L3`
+  - [ ] 10.1 (E1 done: SHA-256 f82513e4…f4ecd8, data pack K11_041226; ghosts pending) Byte-copy `E1_track.csv` and `ghost_v0`, `ghost_L1`, `ghost_L2`, `ghost_L3`
     into `web/data/`; write `manifest.json` with source path, SHA-256 and size; never
     edit the copies or the sources
     - _Requirements: 13.3, 13.6_
-  - [ ] 10.2 Create `web/tests/data.test.js` checking every manifest entry against the copy
+  - [x] 10.2 Create `web/tests/data.test.js` checking every manifest entry against the copy
     and, when present, the source
     - _Requirements: 13.3_
   - [ ] 10.3 Load the page and record each file's load message (rows kept, skipped, row

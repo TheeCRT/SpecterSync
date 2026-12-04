@@ -1,12 +1,14 @@
 // Position-based physics estimates (web-viewer Requirement 7). No DOM access.
 // These are estimates for a quick look, NOT the steering-tolerance checks: those run in
 // verify/ on the full simulation output. The result has no pass/fail field on purpose.
-import { G, ROLL_FACTOR } from "./config.js";
+import { G, ROLL_FACTOR, CENTRAL_X_M, CENTRAL_Y_M } from "./config.js";
 
-// traj: { t, x, y, z, hasZ } in s and m, origin at the ring centre.
+// traj: { kind, t, x, y, z, hasZ } in s and m, ring frame.
+// A track file never gets energy: its z is computed from the fabric profile, not measured.
 export function estimatePhysics(traj) {
   const { t, x, y, z } = traj;
   const n = t.length;
+  const useZ = traj.hasZ && traj.kind !== "track";
   const ts = [], lz = [], e = [];
   let k0 = null;
   for (let i = 1; i < n - 1; i++) {
@@ -14,9 +16,9 @@ export function estimatePhysics(traj) {
     const vx = (x[i + 1] - x[i - 1]) / dt;
     const vy = (y[i + 1] - y[i - 1]) / dt;
     ts.push(t[i]);
-    // Lz per unit mass about the origin (the ring centre), not about the well axis.
-    lz.push(x[i] * vy - y[i] * vx);
-    if (traj.hasZ) {
+    // Lz per unit mass about the central mass.
+    lz.push((x[i] - CENTRAL_X_M) * vy - (y[i] - CENTRAL_Y_M) * vx);
+    if (useZ) {
       const vz = (z[i + 1] - z[i - 1]) / dt;
       const ke = ROLL_FACTOR * (vx * vx + vy * vy + vz * vz);
       if (k0 === null) k0 = ke;
@@ -27,7 +29,7 @@ export function estimatePhysics(traj) {
   const last = lz.length - 1;
   const dLzPct = lz.length && lz[0] !== 0 ? (100 * (lz[last] - lz[0])) / Math.abs(lz[0]) : NaN;
 
-  if (!traj.hasZ || !e.length || !(k0 > 0)) {
+  if (!useZ || !e.length || !(k0 > 0)) {
     return { hasEnergy: false, k0: null, dENetPct: null, dEMaxRisePct: null, dLzPct, energySeries: null };
   }
 

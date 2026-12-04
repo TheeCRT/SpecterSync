@@ -44,7 +44,11 @@ Single source for every number shown or used.
 - Physics: `G = 9.81`, `ROLL_FACTOR = 0.7` (translational + rotational KE of a rolling
   solid sphere, per unit mass, divided by v²).
 - Time base: `ROW_DT_S = 1/120`, `ROW_DT_REL_TOL = 0.01`.
-- Viewer thresholds (provisional, not steering): `TOL_FRAC = 0.10`, `TOL_MIN_MM = 2`.
+- Central mass: `CENTRAL_X_M = 0.0234`, `CENTRAL_Y_M = 0.0131` (data owner's decision, data
+  pack of 4 Dec 2026). `CONTACT_FACTOR = 1.1`, `CONTACT_STOP_M = CONTACT_M · 1.1` (23.574 mm).
+- Acceptable error: `UD_MULT = 2` (2·u_D_mm, real ball only, free-roll times only).
+- Flags: `FREE_FLAG = 1`, `SHOWN_FLAGS = {1, 4, 5, 6}`, `FLAG_LABELS` (1 free roll,
+  4 stopped, 5 on the rail, 6 hit central mass). Any other value is hidden.
 - Limits: `MAX_FILE_BYTES = 20 * 1024 * 1024`.
 - Colours: `TRUTH = #52E0CE`, `DRIFT = #FF8A3D`, `GHOST_COLORS` (purples, pink, yellow;
   never cyan or orange).
@@ -81,16 +85,25 @@ The size limit is checked in `main` before reading the file.
   direction only.
 - `polar(p)` → `{ r, angleDeg ∈ [0, 360) }`.
 - `drift(a, b, t)` = ‖a(t) − b(t)‖, or `null` when t is outside either range.
-- `acceptableError(ref, t)` = max(TOL_MIN_MM / 1000, TOL_FRAC · |ref(t)|).
-- `syncScore(ghost, real)` = share of ghost rows with t inside both ranges whose drift ≤
-  acceptable error at that t; `null` when no rows overlap.
+- `polar(p)` is taken about the central mass.
+- `freeAt(real, t)`: true when the row at t, or both rows around t, have flag 1 and are at
+  most 1.5 row spacings apart. Ghosts have no flags.
+- `freeSpan(real)`: the longest run of consecutive flag-1 rows, returned as a view of the
+  same arrays (no copy, no change).
+- `acceptableError(real, t)` = `UD_MULT` · u_D interpolated at t, or `null` when t is not a
+  free-roll time or the reference has no u_D.
+- `syncScore(ghost, real)` = share of ghost rows at free-roll times whose drift ≤ acceptable
+  error; `null` when there are none.
 - `tRange(trajs)` = earliest start and latest end of the given trajectories.
 
 ### estimate.js
 `estimatePhysics(traj) → { hasEnergy, k0, dENetPct, dEMaxRisePct, dLzPct, energySeries }`
 - Velocities by central differences on interior rows i = 1 … n−2:
   `v = (p[i+1] − p[i−1]) / (t[i+1] − t[i−1])`.
-- `Lz[i] = x·vy − y·vx` about the origin. `dLzPct = 100·(Lz_last − Lz_first) / |Lz_first|`.
+- `Lz[i] = (x − xc)·vy − (y − yc)·vx` about the central mass.
+  `dLzPct = 100·(Lz_last − Lz_first) / |Lz_first|`.
+- A track file never gets energy (its z comes from the fabric profile); `main` passes its
+  `freeSpan` so ΔLz covers free roll only.
 - Only when `hasZ`: `E[i] = ROLL_FACTOR·(vx² + vy² + vz²) + G·z`,
   `k0 = ROLL_FACTOR·|v|²` at the first interior row, `dENetPct = 100·(E_last − E_first) / k0`,
   `dEMaxRisePct = 100·max over i<j of (E[j] − min E[..j]) / k0`,
@@ -105,7 +118,9 @@ offset multiple, footage draw callback. Draw order: well disc → footage → gr
 ticks → rim or dashed view edge → centre ball → paths → wake → drift line and spark → real
 ball glow and marker → ghost markers → ghost figure → footnotes.
 Screen mapping: `P(x, y) = [cx + x·s, cy − y·s]`, `s = 0.82·half / zoomRadius`.
-Positions are drawn as read; the central ball and rim are centred on the origin.
+Positions are drawn as read. The rim is centred on the origin; the central mass is drawn at
+(`CENTRAL_X_M`, `CENTRAL_Y_M`). Real-ball rows with hidden flags are not drawn and break
+the path; flags 4–6 use a hollow marker and dotted path.
 
 ### charts.js
 `drawChart(canvas, { series, range, refs, tMin, tMax, cursorT })` with nice tick ranges,
@@ -198,8 +213,11 @@ between them; outside the range it returns the nearest row with the matching fla
 Drift is symmetric, zero for identical trajectories, and `null` outside either time range.
 
 ### Property 8: Acceptable error
-The acceptable error is never below `TOL_MIN_MM` and equals `TOL_FRAC · r` when
-`TOL_FRAC · r` is above the floor.
+At a free-roll row the acceptable error equals 2·u_D of that row; at any time that is not a
+free-roll time it is `null`.
+
+### Property 11: Only free roll is scored
+Changing real-ball positions in rows with flag ≠ 1 never changes the sync score.
 
 ### Property 9: Sync score
 The score is 100% for a ghost identical to the real ball and 0% for one offset by more than

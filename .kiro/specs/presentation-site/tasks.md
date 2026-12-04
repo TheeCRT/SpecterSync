@@ -34,6 +34,8 @@ Content first, then present mode, then checks. Target: every [MUST] done by 20:0
   - [ ]* 4.2 Write `web/tests/present_check.md`
     - _Requirements: 8.1_
 
-- [ ] 5. After the track file is bundled
-  - [ ] 5.1 Remove the notice bar and re-check the status labels in the same commit
+- [ ] 5. As each data file is bundled
+  - [x] 5.1 Track file E1 bundled: notice updated, ground-truth label set to Built
+    - _Requirements: 4.2, 4.3_
+  - [ ] 5.2 Ghost files bundled: remove the notice and re-check every status label
     - _Requirements: 4.2, 4.3_

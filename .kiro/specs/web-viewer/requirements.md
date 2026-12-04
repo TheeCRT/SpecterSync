@@ -41,9 +41,13 @@ after every [MUST] works.
 - **Focused ghost**: the one ghost the telemetry, drift and estimates refer to.
 - **Reference**: what drift is measured against. The real ball when it is loaded and
   visible; otherwise the first other visible ghost.
-- **Acceptable error**: a viewer threshold for drift, `TOL_FRAC` × the reference's distance
-  from the origin, with a floor of `TOL_MIN_MM`. Provisional. It is not one of the steering
-  tolerances.
+- **Acceptable error**: 2 × `u_D_mm` of the real ball at that time, the 2-sigma
+  measurement uncertainty of the tracked position (about 95%). Defined only against the real
+  ball. It is not one of the steering tolerances.
+- **Central mass**: the central steel ball, at (23.4, 13.1) mm in the ring frame (decision by
+  the data owner, data pack of 4 Dec 2026). Radius, angle and Lz are taken about it.
+- **Contact distance**: (R_central + R_orbit) × 1.1 = 23.574 mm, the flag-6 threshold and the
+  simulation's stop condition.
 - **K0**: kinetic energy at the first row, estimated from positions.
 - **Rim**: the clamp radius, r = 500 mm (ring inner Ø 1,000 mm, `product.md`).
 - **Bundled files**: copies in `web/data/` of the track file and the ghost files, loaded when
@@ -78,9 +82,9 @@ are real distances.
 #### Acceptance Criteria
 1. THE SYSTEM SHALL draw positions as read from the files: origin at the ring centre,
    +x to the right and +y up on screen, angles from +x counter-clockwise.
-2. THE SYSTEM SHALL draw the rim as a solid circle at r = 500 mm, the central ball at the
-   origin at its real diameter (36.512 mm) with a minimum on-screen size, and angle ticks
-   every 5° with labels every 30°.
+2. THE SYSTEM SHALL draw the rim as a solid circle at r = 500 mm about the origin, the
+   central mass at (23.4, 13.1) mm at its real diameter (36.512 mm) with a minimum on-screen
+   size, and angle ticks every 5° with labels every 30°. No position is transformed.
 3. WHEN the calibration grid is on THE SYSTEM SHALL draw radius rings labelled in mm, every
    100 mm at full view and finer when zoomed.
 4. WHEN the view radius is set below the rim THE SYSTEM SHALL draw the view edge dashed
@@ -142,8 +146,9 @@ compare each loop iteration with the real ball.
 millimetres, while it plays.
 
 #### Acceptance Criteria
-1. THE SYSTEM SHALL show the current `t_s`, and the radius (mm) and angle (°) of the real
-   ball when loaded, otherwise of the focused ghost, and say which one is shown.
+1. THE SYSTEM SHALL show the current `t_s`, and the radius (mm) and angle (°) about the
+   central mass of the real ball when loaded, otherwise of the focused ghost, and say which
+   one is shown.
 2. THE SYSTEM SHALL show drift = ‖P_focused − P_reference‖ in mm, both sampled at the same
    `t_s`, and as a percentage of Ø 1,000 mm, and SHALL label it as drift against the real
    ball or against another ghost.
@@ -163,13 +168,15 @@ millimetres, while it plays.
 I notice a physics error without reading numbers.
 
 #### Acceptance Criteria
-1. THE SYSTEM SHALL compute the acceptable error at time t as
-   max(`TOL_MIN_MM`, `TOL_FRAC` × reference radius at t), with `TOL_FRAC` = 0.10 and
-   `TOL_MIN_MM` = 2 mm, and SHALL label both as provisional viewer thresholds.
-2. WHEN the real ball is shown THE SYSTEM SHALL draw a glow around it whose radius is the
-   acceptable error.
-3. WHEN divergence sparks are on and drift exceeds the acceptable error THE SYSTEM SHALL
-   draw a spark between the focused ghost and the reference.
+1. THE SYSTEM SHALL compute the acceptable error at a free-roll time t as 2 × `u_D_mm` of
+   the real ball at t (linear between the two rows around t), and SHALL mark the focused
+   ghost green when its drift d ≤ 2·u_D and red when d > 2·u_D.
+2. WHEN the real ball is shown at a free-roll time THE SYSTEM SHALL draw a faint circle
+   around it whose radius is the acceptable error.
+3. WHEN divergence sparks are on and the focused ghost is red THE SYSTEM SHALL draw a spark
+   between the focused ghost and the real ball.
+3a. WHILE the reference is another ghost THE SYSTEM SHALL show the drift number only, with
+   no colour, circle or spark, because no measurement uncertainty applies.
 4. [SHOULD] WHEN drift first crosses the acceptable error during playback THE SYSTEM SHALL
    flash the screen once and, only if sound is on, play a short synthesised sound. Sound
    SHALL be off by default and use no audio files.
@@ -181,15 +188,18 @@ angular momentum, without being told it passed checks it was never given.
 #### Acceptance Criteria
 1. FOR each ghost THE SYSTEM SHALL estimate, from positions with central differences,
    energy per unit mass E/m = 0.7·(vx² + vy² + vz²) + g·z, with g = 9.81 m/s², and
-   angular momentum per unit mass Lz/m = x·vy − y·vx about the origin.
+   angular momentum per unit mass Lz/m = (x − xc)·vy − (y − yc)·vx about the central mass
+   (xc, yc).
 2. THE SYSTEM SHALL show ΔE as a percentage of K0 (net change and largest rise) and ΔLz as
    a percentage of |Lz0|, as values with no tick, cross, pass or fail.
 3. THE SYSTEM SHALL state in the panel that these are estimates from positions, that Lz is
-   taken about the ring centre, and that the steering-tolerance checks run in `verify/` on
+   taken about the central mass, and that the steering-tolerance checks run in `verify/` on
    the full simulation output.
-4. IF a file has no `z_mm` values THEN THE SYSTEM SHALL show ΔLz only and say that energy
-   needs z. This always applies to the track file, whose ΔLz SHALL be taken over its
-   longest free-roll span only.
+4. IF a ghost file has no `z_mm` values THEN THE SYSTEM SHALL show ΔLz only and say that
+   energy needs z.
+4a. FOR the track file THE SYSTEM SHALL show ΔLz only, taken over its longest free-roll
+   span, and SHALL NOT compute energy from its `z_mm`, with the on-page reason "z is
+   computed from the fabric profile".
 5. THE SYSTEM SHALL state in the panel that a small ΔE or ΔLz does not prove the model
    correct.
 
@@ -198,7 +208,8 @@ angular momentum, without being told it passed checks it was never given.
 
 #### Acceptance Criteria
 1. WHEN the real ball is loaded THE SYSTEM SHALL show the share of the focused ghost's rows
-   at free-roll times (Requirement 14.5) whose drift is within the acceptable error. Rows
+   at free-roll times (Requirement 14.5) that are green (d ≤ 2·u_D). A low score for an
+   early ghost is an expected result, not an error. Rows
    at any other time SHALL NOT be counted, because the simulation models neither the
    collision nor the time before release.
 2. WHEN the real ball is not loaded THE SYSTEM SHALL show "—" and "waiting for track file",
@@ -209,11 +220,11 @@ angular momentum, without being told it passed checks it was never given.
 frame.
 
 #### Acceptance Criteria
-1. THE SYSTEM SHALL plot distance from the origin (mm) against `t_s` for every visible
-   trajectory, with reference lines at the rim and at the contact distance with the central
-   ball (R_central + R_orbit = 21.431 mm).
+1. THE SYSTEM SHALL plot distance from the central mass (mm) against `t_s` for every visible
+   trajectory, with a reference line at the contact distance (23.574 mm).
 2. THE SYSTEM SHALL plot drift (mm) between the focused ghost and the reference against
-   `t_s`, with the acceptable error as a dashed curve.
+   `t_s`, and, when the reference is the real ball, the acceptable error (2·u_D) as a dashed
+   curve over free-roll times.
 3. [SHOULD] THE SYSTEM SHALL plot the estimated ΔE as a percentage of K0 against `t_s` for
    every visible ghost that has z, labelled as estimated.
 4. THE SYSTEM SHALL name every line in a legend and draw a cursor at the current time.
@@ -286,14 +297,14 @@ applies.
    | 3 | held before release | no | no |
    | 4 | stopped | yes, position held | no |
    | 5 | rolling on the rail | yes | no |
-   | 6 | touching the central ball (E1: from frame 1532, 125 rows) | yes, labelled | no |
+   | 6 | touched the central mass, horizontal distance ≤ 23.574 mm, until stop (E1: from frame 1532, 125 rows) | yes, labelled | no |
 
    Any other value, or an empty flag, SHALL be treated like 0.
 2. THE SYSTEM SHALL NOT draw a marker or a path segment for rows with flag 0, 2 or 3, and
    SHALL NOT interpolate the real ball across them.
 3. THE SYSTEM SHALL draw rows with flag 4, 5 or 6 in cyan but in a style distinct from
    flag 1 (hollow marker, dotted path), and SHALL name the style in the legend.
-4. WHILE the real ball is at flag 6 THE SYSTEM SHALL label it "Hit the central ball" on the
+4. WHILE the real ball is at flag 6 THE SYSTEM SHALL label it "hit central mass" on the
    plan view and in the telemetry.
 5. THE SYSTEM SHALL treat a time t as a free-roll time only when the real-ball row at t, or
    the two rows around t, have flag 1 and are at most 1.5 row spacings (1.5/120 s) apart.

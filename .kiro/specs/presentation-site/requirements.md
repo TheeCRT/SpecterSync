@@ -118,10 +118,11 @@ so no judge is misled.
    - MCP server (`mcp_server/`)
 2. A part SHALL be labelled `Built` only if its folder holds working code or data beyond a
    `.gitkeep` file. A folder that holds only `.gitkeep` SHALL be labelled `Not started`.
-3. WHILE no track file is bundled in `web/data/manifest.json` THE page SHALL show, near the
-   top, the notice that the ghosts have not been compared with the real ball yet. The
-   notice SHALL be removed in the same commit that bundles the track file, and the status
-   labels re-checked then.
+3. WHILE the track file or the ghost files are not bundled in `web/data/manifest.json` THE
+   page SHALL show, near the top, a notice that says which is missing and that no ghost has
+   been compared with the real ball yet. The notice SHALL be updated in the same commit that
+   bundles each file, and removed when both are bundled; the status labels are re-checked
+   each time.
 4. THE page SHALL NOT use the words "validated", "accurate", "proven" or "matches reality"
    about any simulation.
 

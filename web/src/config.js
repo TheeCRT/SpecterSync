@@ -16,10 +16,25 @@ export const ROLL_FACTOR = 0.7;
 export const ROW_DT_S = 1 / 120;
 export const ROW_DT_REL_TOL = 0.01; // warn when the median spacing is off by more than 1%
 
-// Viewer thresholds. Provisional, and NOT the steering tolerances in
-// .kiro/steering/physics-verification.md, which apply to the full simulation output.
-export const TOL_FRAC = 0.1; // acceptable error = 10% of the reference's radius
-export const TOL_MIN_MM = 2; // floor, so the band never collapses near the centre
+// Central mass position in the ring frame (origin = ring centre). Decision by the data owner,
+// data pack K11_041226 (4 Dec 2026). Positions are never transformed; radius, angle and Lz
+// are taken about this point.
+export const CENTRAL_X_M = 0.0234;
+export const CENTRAL_Y_M = 0.0131;
+// Contact: flag-6 threshold and the simulation's stop condition, (Dc/2 + Do/2) x 1.1.
+export const CONTACT_FACTOR = 1.1;
+export const CONTACT_STOP_M = CONTACT_M * CONTACT_FACTOR; // 23.574 mm
+
+// Acceptable error = UD_MULT x u_D_mm of the real ball (2 sigma of the tracked position).
+// Real ball only, free-roll rows only. NOT a steering tolerance from
+// .kiro/steering/physics-verification.md, which applies to the full simulation output.
+export const UD_MULT = 2;
+
+// Real-ball flags (track file). 1 is the only span compared with a ghost.
+export const FREE_FLAG = 1;
+export const SHOWN_FLAGS = new Set([1, 4, 5, 6]); // 0, 2, 3 and unknown values are not drawn
+export const FLAG_LABELS = { 1: "free roll", 4: "stopped", 5: "on the rail", 6: "hit central mass" };
+export const MAX_FREE_GAP_ROWS = 1.5; // two flag-1 rows further apart than this break the span
 
 // Limits.
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;

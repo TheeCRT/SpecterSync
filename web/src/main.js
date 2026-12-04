@@ -332,7 +332,16 @@ window.addEventListener("resize", render);
     for (const f of files) {
       const r = await fetch(`data/${f.file}`);
       if (!r.ok) throw new Error(`data/${f.file}: HTTP ${r.status}`);
-      addSpecimen({ label: f.label ?? f.file, run: f.file, traj: parseTrajectoryCsv(await r.text(), f.file) });
+      const traj = parseTrajectoryCsv(await r.text(), f.file);
+      if (traj.kind === "track") {
+        state.real = traj;
+        state.realName = f.file;
+        el.realStatus.textContent = `${f.file} · ${traj.t.length} rows`;
+        el.modeBanner.textContent = "GROUND TRUTH · E1 · GHOSTS NOT LOADED YET";
+        recomputeEnd();
+      } else {
+        addSpecimen({ label: f.label ?? traj.label, run: f.file, traj });
+      }
     }
     if (!files.length) el.telNote.textContent = "No bundled files yet. Load a track file or a ghost file to start.";
   } catch (e) {

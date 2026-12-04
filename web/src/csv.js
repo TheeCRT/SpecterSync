@@ -72,6 +72,16 @@ export function parseTrajectoryCsv(text, name = "file") {
   }
   if (t.length < 3) throw new Error(`${name}: need at least 3 valid rows (found ${t.length}).`);
 
+  // Track files: rows per flag value (empty flag counted as "empty").
+  let flagCounts = null;
+  if (kind === "track") {
+    flagCounts = {};
+    for (const f of flag) {
+      const k = Number.isFinite(f) ? String(f) : "empty";
+      flagCounts[k] = (flagCounts[k] ?? 0) + 1;
+    }
+  }
+
   const dts = [];
   for (let i = 1; i < t.length; i++) dts.push(t[i] - t[i - 1]);
   const dt = median(dts);
@@ -92,6 +102,7 @@ export function parseTrajectoryCsv(text, name = "file") {
     frame: f64(frame),
     flag: kind === "track" ? f64(flag) : null,
     uD: kind === "track" ? f64(uD) : null,
+    flagCounts,
     hasZ: z.every(Number.isFinite),
     rows: dataRows,
     skipped,

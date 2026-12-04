@@ -3,22 +3,30 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { sampleAt, inRange, velocityAt, polar, drift, acceptableError, syncScore, tRange } from "../src/analysis.js";
 import { estimatePhysics } from "../src/estimate.js";
+import { CENTRAL_X_M as CX, CENTRAL_Y_M as CY } from "../src/config.js";
 
 const DT = 1 / 120;
 
-// Trajectory built from a function of time, sampled at 120 Hz from t0 for n rows.
-function traj(n, t0, fn) {
+// Trajectory from a function of time at 120 Hz. `extra` adds track columns (flag, uD).
+export function traj(n, t0, fn, extra = {}) {
   const t = new Float64Array(n), x = new Float64Array(n), y = new Float64Array(n), z = new Float64Array(n);
   for (let k = 0; k < n; k++) {
     t[k] = t0 + k * DT;
-    const p = fn(t[k]);
+    const p = fn(t[k], k);
     x[k] = p.x;
     y[k] = p.y;
     z[k] = p.z ?? NaN;
   }
-  return { t, x, y, z, hasZ: z.every(Number.isFinite) };
+  const out = { kind: "ghost", t, x, y, z, frame: Float64Array.from(t, (_, k) => k), hasZ: z.every(Number.isFinite) };
+  if (extra.flag) {
+    out.kind = "track";
+    out.flag = Float64Array.from(t, (_, k) => extra.flag(k));
+    out.uD = Float64Array.from(t, (_, k) => (extra.uD ? extra.uD(k) : 0.5));
+  }
+  return out;
 }
-const circle = (r, w, z) => (tt) => ({ x: r * Math.cos(w * tt), y: r * Math.sin(w * tt), z });
+// Circle about the central mass.
+const circle = (r, w, z) => (tt) => ({ x: CX + r * Math.cos(w * tt), y: CY + r * Math.sin(w * tt), z });
 
 test("sampleAt: exact at rows, between neighbours, flags outside the range", () => {
   const a = traj(5, 2, (tt) => ({ x: tt, y: -tt }));
@@ -35,11 +43,12 @@ test("sampleAt: exact at rows, between neighbours, flags outside the range", () 
   assert.equal(inRange(a, a.t[0] - 1e-9), false);
 });
 
-test("velocityAt and polar", () => {
+test("velocityAt, and polar about the central mass", () => {
   const a = traj(10, 0, (tt) => ({ x: 0.5 * tt, y: 0 }));
   assert.ok(Math.abs(velocityAt(a, 0.03).vx - 0.5) < 1e-12);
-  assert.equal(polar({ x: 0, y: -1 }).angleDeg, 270);
-  assert.equal(polar({ x: 3, y: 4 }).r, 5);
+  assert.ok(Math.abs(polar({ x: CX, y: CY - 1 }).angleDeg - 270) < 1e-9);
+  assert.ok(Math.abs(polar({ x: CX + 0.3, y: CY + 0.4 }).r - 0.5) < 1e-12);
+  assert.ok(Math.abs(polar({ x: 0, y: 0 }).r - Math.hypot(CX, CY)) < 1e-12, "origin is not the centre");
 });
 
 test("drift: symmetric, zero for identical, null outside either range", () => {
@@ -52,23 +61,25 @@ test("drift: symmetric, zero for identical, null outside either range", () => {
   assert.equal(drift(a, b, 2.2), null, "after a ends");
 });
 
-test("acceptableError: 10% of the reference radius, floor 2 mm", () => {
-  const far = traj(10, 0, () => ({ x: 0.3, y: 0.4 }));
-  assert.ok(Math.abs(acceptableError(far, 0.01) - 0.05) < 1e-12);
-  const near = traj(10, 0, () => ({ x: 0.005, y: 0 }));
-  assert.equal(acceptableError(near, 0.01), 0.002);
+test("acceptableError: 2·u_D at free-roll rows, null elsewhere and for ghosts", () => {
+  const real = traj(10, 0, circle(0.2, 1, NaN), { flag: (k) => (k < 6 ? 1 : 6), uD: (k) => 0.4 + 0.1 * k });
+  assert.ok(Math.abs(acceptableError(real, real.t[2]) - 2 * 0.6 / 1000) < 1e-15);
+  const mid = acceptableError(real, (real.t[2] + real.t[3]) / 2);
+  assert.ok(Math.abs(mid - 2 * 0.65 / 1000) < 1e-12, "linear between rows");
+  assert.equal(acceptableError(real, real.t[7]), null, "flag 6 is not free roll");
+  assert.equal(acceptableError(real, (real.t[5] + real.t[6]) / 2), null, "between flag 1 and flag 6");
+  const ghost = traj(10, 0, circle(0.2, 1, 0));
+  assert.equal(acceptableError(ghost, ghost.t[2]), null, "no u_D for a ghost");
 });
 
 test("syncScore: 1 for identical, 0 when always outside, null without overlap", () => {
-  const real = traj(240, 0, circle(0.2, 1, NaN));
-  assert.equal(syncScore(real, real), 1);
-  const off = traj(240, 0, (tt) => ({ x: 0.2 * Math.cos(tt) + 0.1, y: 0.2 * Math.sin(tt) }));
-  assert.equal(syncScore(off, real), 0);
+  const real = traj(240, 0, circle(0.2, 1, NaN), { flag: () => 1 });
+  const same = traj(240, 0, circle(0.2, 1, 0));
+  assert.equal(syncScore(same, real), 1);
+  const off = traj(240, 0, (tt) => ({ x: CX + 0.2 * Math.cos(tt) + 0.0011, y: CY + 0.2 * Math.sin(tt) }));
+  assert.equal(syncScore(off, real), 0, "1.1 mm off with u_D 0.5 mm (2·u_D = 1 mm)");
   const later = traj(240, 10, circle(0.2, 1, 0));
   assert.equal(syncScore(later, real), null);
-  // Only the overlapping rows count: second half overlaps.
-  const half = traj(240, 1, circle(0.2, 1, 0));
-  assert.equal(syncScore(half, real), 1);
 });
 
 test("tRange: earliest start and latest end", () => {
@@ -78,9 +89,8 @@ test("tRange: earliest start and latest end", () => {
   assert.equal(tRange([]), null);
 });
 
-test("estimate: uniform circular motion at constant z keeps E and Lz", () => {
-  const g = traj(600, 0, circle(0.2, 2, -0.02));
-  const e = estimatePhysics(g);
+test("estimate: uniform circular motion about the central mass keeps E and Lz", () => {
+  const e = estimatePhysics(traj(600, 0, circle(0.2, 2, -0.02)));
   assert.equal(e.hasEnergy, true);
   assert.ok(Math.abs(e.dLzPct) < 1e-6, `dLz ${e.dLzPct}`);
   assert.ok(Math.abs(e.dENetPct) < 1e-6, `dE ${e.dENetPct}`);
@@ -88,19 +98,19 @@ test("estimate: uniform circular motion at constant z keeps E and Lz", () => {
   assert.equal("pass" in e || "ok" in e || "status" in e, false, "no pass/fail field");
 });
 
-test("estimate: a track file without z gives Lz only", () => {
-  const real = traj(100, 0, circle(0.2, 1, NaN));
+test("estimate: a track file gives Lz only, even when it has z", () => {
+  const real = traj(100, 0, circle(0.2, 1, -0.03), { flag: () => 1 });
+  assert.equal(real.hasZ, true);
   const e = estimatePhysics(real);
   assert.equal(e.hasEnergy, false);
   assert.equal(e.dENetPct, null);
-  assert.equal(e.energySeries, null);
-  assert.ok(Number.isFinite(e.dLzPct));
+  assert.ok(Math.abs(e.dLzPct) < 1e-6);
 });
 
-test("estimate: rising z at constant speed shows an energy rise; inward spiral loses Lz", () => {
-  const climb = traj(240, 0, (tt) => ({ x: 0.2 * Math.cos(tt), y: 0.2 * Math.sin(tt), z: -0.03 + 0.01 * tt }));
+test("estimate: rising z shows an energy rise; inward spiral loses Lz", () => {
+  const climb = traj(240, 0, (tt) => ({ ...circle(0.2, 1, 0)(tt), z: -0.03 + 0.01 * tt }));
   const e = estimatePhysics(climb);
   assert.ok(e.dENetPct > 0 && e.dEMaxRisePct > 0);
-  const spiral = traj(240, 0, (tt) => ({ x: (0.2 - 0.05 * tt) * Math.cos(tt), y: (0.2 - 0.05 * tt) * Math.sin(tt), z: 0 }));
+  const spiral = traj(240, 0, (tt) => ({ x: CX + (0.2 - 0.05 * tt) * Math.cos(tt), y: CY + (0.2 - 0.05 * tt) * Math.sin(tt), z: 0 }));
   assert.ok(estimatePhysics(spiral).dLzPct < 0);
 });

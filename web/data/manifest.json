@@ -1,3 +1,12 @@
 {
-  "files": []
+  "files": [
+    {
+      "file": "E1_track.csv",
+      "kind": "track",
+      "label": "E1",
+      "source": "data/ground_truth/take1/E1_track.csv",
+      "sha256": "f82513e4d10a95f7fd521af86348160cc0de686d82f64b513d4ca6b827f4ecd8",
+      "bytes": 90027
+    }
+  ]
 }
