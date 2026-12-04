@@ -1,0 +1,40 @@
+{
+  "files": [
+    {
+      "file": "E1_track.csv",
+      "kind": "track",
+      "label": "E1",
+      "source": "data/ground_truth/take1/E1_track.csv",
+      "sha256": "f82513e4d10a95f7fd521af86348160cc0de686d82f64b513d4ca6b827f4ecd8",
+      "bytes": 90027,
+      "updated": "2026-12-04T19:17:17+07:00"
+    },
+    {
+      "file": "ghost_v0.csv",
+      "kind": "ghost",
+      "label": "v0",
+      "source": "runs/ghost/ghost_v0.csv",
+      "sha256": "8b6f011b8a006d430c32d74b732ac8027a68a1ab8199c5480fa91df96c0fe5a4",
+      "bytes": 59706,
+      "updated": "2026-12-04T22:17:05+07:00"
+    },
+    {
+      "file": "ghost_L1.csv",
+      "kind": "ghost",
+      "label": "L1",
+      "source": "runs/ghost/ghost_L1.csv",
+      "sha256": "ea74e0632dec2df47bd519bec636201bd129ae952e83c4cd5c58adc83f20791a",
+      "bytes": 114783,
+      "updated": "2026-12-04T23:31:02+07:00"
+    },
+    {
+      "file": "ghost_L2.csv",
+      "kind": "ghost",
+      "label": "L2",
+      "source": "runs/ghost/ghost_L2.csv",
+      "sha256": "ab5781aec85a8b140f85fe0eae99f93b3e522fe970e174387841fb752c78444d",
+      "bytes": 114689,
+      "updated": "2026-12-05T00:36:55+07:00"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpecterSync · The story</title>
+  <meta name="description" content="SpecterSync: a real rolling ball next to an AI-written physics simulation of it, so physics errors become visible." />
+  <link rel="stylesheet" href="present.css" />
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">Specter<b>Sync</b> <small>Kiroween 2026 · Frankenstein</small></span>
+    <a class="btn" href="index.html">Open the viewer</a>
+  </header>
+
+  <p class="notice" id="notice" role="note">The real-ball track E1 and ghosts v0, L1 and L2 are bundled. Ghost L3 is not ready yet.</p>
+
+  <main id="slides">
+
+    <section id="problem" class="slide" aria-labelledby="h-problem">
+      <p class="kicker">01 · The problem</p>
+      <h2 id="h-problem">AI-written physics can look right and be wrong</h2>
+      <p class="lead">AI tools write simulation code that runs and gives plausible numbers, yet quietly drops "small" terms, flips a sign, or describes behaviour the code does not have. SpecterSync is for developers who use AI to write physics or engineering code: it puts the simulated ball, the ghost, on top of the real one, so the error shows.</p>
+      <p class="src">Source: <code>.kiro/steering/product.md</code> (Purpose, Core claim, Audience)</p>
+    </section>
+
+    <section id="stitch" class="slide" aria-labelledby="h-stitch">
+      <p class="kicker">02 · The chimera</p>
+      <h2 id="h-stitch">Three parts that do not belong together, stitched into one instrument</h2>
+      <div class="cards three stitched">
+        <article class="card">
+          <h3>Body <span class="label built">Built</span></h3>
+          <p>A steel ball (Ø 6.350 mm) rolls on black spandex stretched over a plywood ring (inner Ø 1,000 mm), around a central steel ball (Ø 36.512 mm). A phone films it from above at 4K, 120 fps.</p>
+        </article>
+        <svg class="seam" viewBox="0 0 40 120" aria-hidden="true"><path d="M20 0v120M8 15h24M8 45h24M8 75h24M8 105h24" /></svg>
+        <article class="card">
+          <h3>Spirit <span class="label none">Not started</span></h3>
+          <p>Physics code written by AI: the ghost. It follows a spec, steering rules and hooks in Kiro.</p>
+        </article>
+        <svg class="seam" viewBox="0 0 40 120" aria-hidden="true"><path d="M20 0v120M8 15h24M8 45h24M8 75h24M8 105h24" /></svg>
+        <article class="card">
+          <h3>Spark <span class="label none">Not started</span></h3>
+          <p>Computer vision that tracks the real ball and puts it in the same frame and time base as the ghost.</p>
+        </article>
+      </div>
+      <p class="src">Source: <code>.kiro/steering/product.md</code> (Physical rig, as built); status from the repository folders <code>sim/</code> and <code>vision/</code></p>
+    </section>
+
+    <section id="evidence" class="slide" aria-labelledby="h-evidence">
+      <p class="kicker">03 · The evidence so far</p>
+      <h2 id="h-evidence">BOT-01: can an AI tool write wrong physics for this rig?</h2>
+      <p class="lead">A concept check before the rig existed: five runs, two prompts, two AI tools, reviewed blind against known physics relationships, not against the real ball. Four of five runs failed on a structural physics point. The fifth set friction to zero by assumption.</p>
+      <ul class="counts">
+        <li><b>4 of 5</b> runs did not use the membrane's mass in the model</li>
+        <li><b>3 of 5</b> left out the 5/7 rolling-inertia factor</li>
+        <li><b>2 of 5</b> had a force sign error (in one, two sign errors cancel out)</li>
+        <li><b>2 of 5</b> had no energy loss, or set it to zero</li>
+        <li><b>1 of 5</b> used damping about four orders of magnitude too large</li>
+        <li>In <b>every</b> run reviewed, the model's own explanation did not match its code</li>
+      </ul>
+      <p class="fine">Five runs is a small sample. These are observed counts, not failure rates, and not a ranking of tools.</p>
+      <p class="src">Source: <code>experiments/BOT-01/runs/Kiroween 2026 SpecterSync Project/BOT-01_blind_results.md</code> and <code>BOT-01_methodology.md</code></p>
+    </section>
+
+    <section id="kiro" class="slide" aria-labelledby="h-kiro">
+      <p class="kicker">04 · How Kiro was used</p>
+      <h2 id="h-kiro">Spec → Steering → Hook → MCP</h2>
+      <p class="lead">The spec says what the simulation must do. Steering holds the rules the AI must follow. A hook runs checks when simulation code is saved. An MCP server is built to hand Kiro the measured rig inputs.</p>
+      <div class="cards four">
+        <article class="card">
+          <h3>Spec</h3>
+          <p>Requirements, design and tasks that Kiro builds from.</p>
+          <ul class="files">
+            <li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/specs/ghost-sim-infalling-spiral/requirements.md">ghost-sim-infalling-spiral</a></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/tree/main/.kiro/specs/mcp-measured-inputs">mcp-measured-inputs</a></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/tree/main/.kiro/specs/web-viewer">web-viewer</a></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/tree/main/.kiro/specs/presentation-site">presentation-site</a></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Steering</h3>
+          <p>Standing rules, loaded by inclusion mode.</p>
+          <ul class="files">
+            <li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/steering/product.md">product.md</a> <span>always</span></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/steering/structure.md">structure.md</a> <span>always</span></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/steering/tech.md">tech.md</a> <span>always</span></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/steering/physics-verification.md">physics-verification.md</a> <span>fileMatch: sim/, verify/, vision/</span></li>
+            <li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/steering/claim-audit.md">claim-audit.md</a> <span>manual</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Hook</h3>
+          <p>When a file in <code>sim/</code> ending in <code>.py</code> is saved, it runs <code>python verify/run_checks.py --quick</code>.</p>
+          <p class="warnline"><code>verify/run_checks.py</code> is not written yet, so today the hook has nothing to run.</p>
+          <ul class="files"><li><a href="https://github.com/TheeCRT/SpecterSync/blob/main/.kiro/hooks/physics-verification.json">physics-verification.json</a></li></ul>
+        </article>
+        <article class="card">
+          <h3>MCP</h3>
+          <p>The <code>specter_rig</code> server offers one read-only tool, <code>get_measured_inputs</code>, with the measured rig parameters. It serves no tracked trajectories.</p>
+          <p class="warnline">Built and tested, from its own spec. Not yet connected to Kiro in this repository: there is no <code>.kiro/settings/mcp.json</code>.</p>
+          <ul class="files"><li><a href="https://github.com/TheeCRT/SpecterSync/tree/main/mcp_server">mcp_server/</a></li></ul>
+        </article>
+      </div>
+      <blockquote class="rule">“Never edit, clip, clamp, reset or rescale recorded state or output … to make a check pass.”<cite>Steering rule, <code>physics-verification.md</code> section 11</cite></blockquote>
+      <p class="src">Source: <code>.kiro/specs/</code>, steering front matter, <code>.kiro/hooks/physics-verification.json</code>, <code>mcp_server/server.py</code>, <code>mcp_server/tests/</code></p>
+    </section>
+
+    <section id="status" class="slide" aria-labelledby="h-status">
+      <p class="kicker">05 · Honest status</p>
+      <h2 id="h-status">What is built and what is not</h2>
+      <ul class="status">
+        <li><span class="label prog">In progress</span> Viewer <code>web/</code></li>
+        <li><span class="label built">Built</span> MCP server <code>mcp_server/</code></li>
+        <li><span class="label none">Not started</span> Ghost simulation <code>sim/</code></li>
+        <li><span class="label none">Not started</span> Verification checks <code>verify/</code></li>
+        <li><span class="label none">Not started</span> Vision tracking <code>vision/</code></li>
+        <li><span class="label built">Built</span> Ground-truth trajectory E1 <code>data/ground_truth/take1/</code></li>
+        <li><span class="label prog">In progress</span> Ghost trajectories <code>runs/ghost/</code>: v0, L1 and L2 bundled; L3 not yet</li>
+      </ul>
+      <p class="src">Source: contents of each folder in the repository at the time of this page</p>
+    </section>
+
+    <section id="try" class="slide" aria-labelledby="h-try">
+      <p class="kicker">06 · Try it in 30 seconds</p>
+      <h2 id="h-try">Open the viewer</h2>
+      <ol class="steps">
+        <li>Open the viewer and press <b>Reanimate</b>.</li>
+        <li>Watch the orange drift line and the drift number: the distance between the ghost and what it is compared with.</li>
+        <li>Load your own ghost file (<code>frame,t_s,x_mm,y_mm,z_mm</code>, 120 Hz, mm). It is read in your browser and never uploaded.</li>
+      </ol>
+      <p><a class="btn big" href="index.html">Open the viewer</a></p>
+    </section>
+
+    <section id="credits" class="slide" aria-labelledby="h-credits">
+      <p class="kicker">07 · Credits</p>
+      <h2 id="h-credits">Team, licence and disclosure</h2>
+      <p>Theerapat Chattong · Piyanut Leechanawanichaphan</p>
+      <p>MIT licence (<a href="https://github.com/TheeCRT/SpecterSync/blob/main/LICENSE">LICENSE</a>) · <a href="https://github.com/TheeCRT/SpecterSync">github.com/TheeCRT/SpecterSync</a></p>
+      <h3>Pre-existing and third-party material</h3>
+      <ul class="disclose">
+        <li>The BOT-01 simulation scripts were written by two AI tools, Kiro and Gemini 3.1 Pro, and are kept unchanged in <code>experiments/BOT-01</code>.</li>
+        <li>The MCP server uses the open-source <code>mcp</code> Python library (<code>mcp_server/requirements.txt</code>).</li>
+        <li>An earlier prototype of the viewer was built on kiro.dev during the submission period, outside this repository. The <code>web-viewer</code> spec re-implements its layout and behaviour.</li>
+        <li>No third-party fonts, images or audio: this page uses system fonts, and the viewer draws its ghost in code.</li>
+      </ul>
+      <p class="src">Source: <code>LICENSE</code>, <code>BOT-01_methodology.md</code>, <code>mcp_server/requirements.txt</code></p>
+      <p><a class="btn" href="index.html">Open the viewer</a></p>
+    </section>
+
+  </main>
+
+  <div class="counter" id="counter" aria-live="polite" hidden></div>
+  <p class="keys" id="keys">Press <kbd>P</kbd> for present mode. · <span class="ver" data-version>v1.1.1</span></p>
+  <script src="src/present.js" defer></script>
+</body>
+</html>
