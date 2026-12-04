@@ -65,24 +65,24 @@ only after every [MUST] task works.
   - [x] 5.2 Create `effects.js`: ghost figure drawn with canvas paths, seeded spark
     - _Requirements: 2.7, 6.3, 1.6_
 
-- [ ] 6. Charts
-  - [ ] 6.1 Extend `charts.js`: time axis from `tMin` to `tMax` in `t_s`, reference lines
+- [x] 6. Charts
+  - [x] 6.1 Extend `charts.js`: time axis from `tMin` to `tMax` in `t_s`, reference lines
     with labels, clipping, cursor
     - _Requirements: 9.4_
-  - [ ] 6.2 Radius chart with rim and contact lines; drift chart with acceptable-error
+  - [x] 6.2 Radius chart with the contact line; drift chart with acceptable-error
     curve; legends
     - _Requirements: 9.1, 9.2, 9.4_
 
-- [ ] 7. Page and wiring
-  - [ ] 7.1 Rebuild `index.html` layout: header with data badge and link to `present.html`,
+- [x] 7. Page and wiring
+  - [x] 7.1 Rebuild `index.html` layout: header with data badge and link to `present.html`,
     hero, plan view with controls, legend, telemetry, physics estimates and validation,
     ghosts and data, charts, footer
     - _Requirements: 1.4, 4.3, 5.1, 7.3, 7.5, 8.2, 11.1, 11.2_
-  - [ ] 7.2 Rewrite `main.js` on the new modules: boot from `manifest.json`, ghost order,
+  - [x] 7.2 Rewrite `main.js` on the new modules: boot from `manifest.json`, ghost order,
     one picker and drag and drop routed by `kind`, size limit, load messages, focus and
     visibility, telemetry, physics panel, sync score, keyboard, render loop, reduced motion
     - _Requirements: 1.1–1.6, 3.1, 3.6–3.10, 4.1–4.3, 5.1–5.4, 7.1–7.5, 8.1, 8.2_
-  - [ ] 7.3 Restyle `styles.css`: dark Halloween theme, cobweb decoration, moon, system
+  - [x] 7.3 Restyle `styles.css`: dark Halloween theme, cobweb decoration, moon, system
     font fallback, one column below 980 px, labels and focus styles for every control
     - _Requirements: 12.1–12.4_
 

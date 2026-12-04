@@ -1,68 +1,105 @@
+// Time-series charts (web-viewer Requirement 9). Time axis in t_s, from tMin to tMax.
+// A NaN value breaks the line, so hidden or non-compared rows leave a gap.
 import { fitCanvas } from "./plot.js";
 
-function niceMax(v) {
-  if (!(v > 0)) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v)));
-  for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (v <= m * p) return m * p;
-  return 10 * p;
+// Rounds a range outward to tidy tick values.
+export function niceRange(lo, hi) {
+  if (!(hi > lo)) hi = lo + 1;
+  const span = hi - lo;
+  const base = Math.pow(10, Math.floor(Math.log10(span / 4)));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * base).find((s) => span / s <= 5) ?? base * 10;
+  return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
 }
 
 /**
- * series: [{ t: ArrayLike, v: ArrayLike, color, dashed?, alpha? }]
- * opts: { tMax, cursorT }
+ * series: [{ t, v, color, dash?, width?, alpha? }]
+ * refs:   [{ v, label }]  dashed amber reference lines
+ * Returns a function mapping a pointer x (CSS px) to t, or null when there is nothing to draw.
  */
-export function drawLineChart(canvas, series, { tMax, cursorT, emptyText }) {
+export function drawChart(canvas, { series, refs = [], tMin, tMax, cursorT, yMin = 0, yMaxFloor = 1, emptyText }) {
   const { ctx, w, h } = fitCanvas(canvas);
   ctx.clearRect(0, 0, w, h);
-  const m = { l: 40, r: 10, t: 8, b: 22 };
+  const m = { l: 46, r: 10, t: 10, b: 22 };
   const pw = w - m.l - m.r;
   const ph = h - m.t - m.b;
-
-  ctx.font = "11px ui-monospace, monospace";
-  if (!series.length) {
+  ctx.font = "11px ui-monospace, Consolas, monospace";
+  if (!series.length || !(tMax > tMin)) {
     ctx.fillStyle = "rgba(210,200,255,0.6)";
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText(emptyText ?? "no data", w / 2, h / 2);
     return null;
   }
 
-  let vMax = 0;
+  let vMax = yMaxFloor;
   for (const s of series) for (let i = 0; i < s.v.length; i++) if (s.v[i] > vMax) vMax = s.v[i];
-  vMax = niceMax(vMax);
-  const X = (t) => m.l + (t / tMax) * pw;
-  const Y = (v) => m.t + ph - (v / vMax) * ph;
+  for (const r of refs) if (r.v > vMax) vMax = r.v;
+  const { lo, hi, step } = niceRange(yMin, vMax);
+  const X = (t) => m.l + ((t - tMin) / (tMax - tMin)) * pw;
+  const Y = (v) => m.t + ph - ((v - lo) / (hi - lo)) * ph;
 
-  ctx.strokeStyle = "rgba(160,140,255,0.15)";
-  ctx.fillStyle = "rgba(210,200,255,0.7)";
   ctx.lineWidth = 1;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  for (let i = 0; i <= 4; i++) {
-    const v = (vMax * i) / 4;
+  for (let v = lo; v <= hi + step / 2; v += step) {
+    ctx.strokeStyle = "rgba(160,140,255,0.13)";
     ctx.beginPath();
     ctx.moveTo(m.l, Y(v));
     ctx.lineTo(w - m.r, Y(v));
     ctx.stroke();
-    ctx.fillText(String(+v.toFixed(1)), m.l - 6, Y(v));
+    ctx.fillStyle = "rgba(210,200,255,0.7)";
+    ctx.fillText(String(+v.toFixed(2)), m.l - 6, Y(v));
   }
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  const tickEvery = tMax > 12 ? 4 : 2;
-  for (let t = 0; t <= tMax + 1e-9; t += tickEvery) ctx.fillText(`${t}s`, X(t), h - m.b + 6);
+  const span = tMax - tMin;
+  const tStep = span > 12 ? 2 : span > 4 ? 1 : 0.5;
+  for (let t = Math.ceil(tMin / tStep) * tStep; t <= tMax + 1e-9; t += tStep) ctx.fillText(`${+t.toFixed(1)}s`, X(t), h - m.b + 6);
 
+  for (const r of refs) {
+    if (r.v < lo || r.v > hi) continue;
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(255,179,107,0.6)";
+    ctx.beginPath();
+    ctx.moveTo(m.l, Y(r.v));
+    ctx.lineTo(w - m.r, Y(r.v));
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "rgba(255,179,107,0.9)";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(r.label, m.l + 4, Y(r.v) - 2);
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(m.l, m.t, pw, ph);
+  ctx.clip();
   for (const s of series) {
     ctx.save();
     ctx.strokeStyle = s.color;
     ctx.globalAlpha = s.alpha ?? 1;
-    ctx.lineWidth = 1.6;
-    if (s.dashed) ctx.setLineDash([5, 4]);
+    ctx.lineWidth = s.width ?? 1.6;
+    ctx.setLineDash(s.dash ?? []);
     ctx.beginPath();
-    for (let i = 0; i < s.t.length; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(s.t[i]), Y(s.v[i]));
+    let pen = false;
+    for (let i = 0; i < s.t.length; i++) {
+      const v = s.v[i];
+      if (!Number.isFinite(v)) {
+        pen = false;
+        continue;
+      }
+      if (pen) ctx.lineTo(X(s.t[i]), Y(v));
+      else ctx.moveTo(X(s.t[i]), Y(v));
+      pen = true;
+    }
     ctx.stroke();
     ctx.restore();
   }
+  ctx.restore();
 
-  if (cursorT != null) {
+  if (cursorT != null && cursorT >= tMin && cursorT <= tMax) {
     ctx.strokeStyle = "rgba(255,255,255,0.75)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -70,6 +107,5 @@ export function drawLineChart(canvas, series, { tMax, cursorT, emptyText }) {
     ctx.lineTo(X(cursorT), m.t + ph);
     ctx.stroke();
   }
-  // Map a pointer x (CSS px within canvas) back to time, for scrubbing.
-  return (px) => Math.min(tMax, Math.max(0, ((px - m.l) / pw) * tMax));
+  return (px) => Math.min(tMax, Math.max(tMin, tMin + ((px - m.l) / pw) * (tMax - tMin)));
 }
