@@ -48,6 +48,9 @@ after every [MUST] works.
 - **Rim**: the clamp radius, r = 500 mm (ring inner Ø 1,000 mm, `product.md`).
 - **Bundled files**: copies in `web/data/` of the track file and the ghost files, loaded when
   the page opens.
+- **Flag**: the state of the real ball in one row of the track file (Requirement 14).
+- **Free-roll time**: a time at which the real ball is rolling freely on the fabric
+  (flag 1). The only time a ghost is compared with the real ball.
 
 ## Requirements
 
@@ -57,8 +60,8 @@ see the result without reading instructions.
 
 #### Acceptance Criteria
 1. WHEN the page loads THE SYSTEM SHALL load the bundled files, paused at the earliest
-   `t_s` of any loaded file, with no network request other than the page's own files and
-   fonts.
+   `t_s` at which any trajectory is shown (Requirement 14.2), with no network request other
+   than the page's own files and fonts.
 2. THE SYSTEM SHALL use `t_s` from the files as the time axis, without shifting it.
 3. WHEN the play button is pressed THE SYSTEM SHALL advance time at the selected speed
    (0.5×, 1×, 2×) and stop at the latest `t_s` of any loaded file.
@@ -117,8 +120,8 @@ that I can compare a simulation with the real ball.
    THE SYSTEM SHALL report how many in the load message. It SHALL NOT skip rows silently.
 8. IF the median row spacing differs from 1/120 s by more than 1% THEN THE SYSTEM SHALL
    say so in the load message and still load the file.
-9. THE SYSTEM SHALL keep `flag` and `u_D_mm` values with the real ball but SHALL NOT use
-   them to hide, move or reweight any row.
+9. THE SYSTEM SHALL keep `flag` and `u_D_mm` with each row of the real ball and SHALL NOT
+   delete, move or change any row. How each flag is shown and used is in Requirement 14.
 10. WHEN a track file is loaded THE SYSTEM SHALL show only the focused ghost by default.
     Other ghosts stay in the list and can be switched back on.
 
@@ -147,7 +150,9 @@ millimetres, while it plays.
 3. THE SYSTEM SHALL draw the drift as a dashed orange line between the focused ghost and the
    reference.
 4. WHILE the current time is outside the time range of either the focused ghost or the
-   reference THE SYSTEM SHALL show drift as "—" instead of a number.
+   reference, or the reference is the real ball and the time is not a free-roll time
+   (Requirement 14.5), THE SYSTEM SHALL show drift as "—" with the reason instead of a
+   number.
 5. [SHOULD] WHERE the ghost offset is set to ×5 or ×20 and the real ball is shown THE
    SYSTEM SHALL draw ghosts at the real position plus the stated multiple of their offset,
    and SHALL state the multiple on the canvas. Telemetry, charts and scores SHALL always use
@@ -183,7 +188,8 @@ angular momentum, without being told it passed checks it was never given.
    taken about the ring centre, and that the steering-tolerance checks run in `verify/` on
    the full simulation output.
 4. IF a file has no `z_mm` values THEN THE SYSTEM SHALL show ΔLz only and say that energy
-   needs z. This always applies to the track file.
+   needs z. This always applies to the track file, whose ΔLz SHALL be taken over its
+   longest free-roll span only.
 5. THE SYSTEM SHALL state in the panel that a small ΔE or ΔLz does not prove the model
    correct.
 
@@ -191,8 +197,10 @@ angular momentum, without being told it passed checks it was never given.
 **User Story:** As a judge, I want one number for how well the ghost follows the real ball.
 
 #### Acceptance Criteria
-1. WHEN the real ball is loaded THE SYSTEM SHALL show the share of the focused ghost's rows,
-   over the `t_s` range both trajectories cover, whose drift is within the acceptable error.
+1. WHEN the real ball is loaded THE SYSTEM SHALL show the share of the focused ghost's rows
+   at free-roll times (Requirement 14.5) whose drift is within the acceptable error. Rows
+   at any other time SHALL NOT be counted, because the simulation models neither the
+   collision nor the time before release.
 2. WHEN the real ball is not loaded THE SYSTEM SHALL show "—" and "waiting for track file",
    and SHALL NOT show a score computed against another ghost.
 
@@ -261,3 +269,35 @@ hardware, my computer or any tunnel is gone.
    served by the host equal the bytes in the manifest.
 5. THE viewer thresholds and rig values SHALL be defined in one place.
 6. THE SYSTEM SHALL never write to `data/ground_truth/`, `runs/` or `experiments/BOT-01`.
+
+### Requirement 14: Real-ball flags [MUST]
+**User Story:** As the experimenter, I want each row of the track file shown and used
+according to the ball's state, so that the ghost is only judged where the simulation
+applies.
+
+#### Acceptance Criteria
+1. THE SYSTEM SHALL read `flag` in the track file as:
+
+   | flag | Meaning | Shown | Used for comparison |
+   |---|---|---|---|
+   | 1 | rolling freely on the fabric | yes | yes (the only comparison span; E1: frames 605–1531) |
+   | 0 | ball not found | no, row skipped | no |
+   | 2 | position jump | no, row skipped | no |
+   | 3 | held before release | no | no |
+   | 4 | stopped | yes, position held | no |
+   | 5 | rolling on the rail | yes | no |
+   | 6 | touching the central ball (E1: from frame 1532, 125 rows) | yes, labelled | no |
+
+   Any other value, or an empty flag, SHALL be treated like 0.
+2. THE SYSTEM SHALL NOT draw a marker or a path segment for rows with flag 0, 2 or 3, and
+   SHALL NOT interpolate the real ball across them.
+3. THE SYSTEM SHALL draw rows with flag 4, 5 or 6 in cyan but in a style distinct from
+   flag 1 (hollow marker, dotted path), and SHALL name the style in the legend.
+4. WHILE the real ball is at flag 6 THE SYSTEM SHALL label it "Hit the central ball" on the
+   plan view and in the telemetry.
+5. THE SYSTEM SHALL treat a time t as a free-roll time only when the real-ball row at t, or
+   the two rows around t, have flag 1 and are at most 1.5 row spacings (1.5/120 s) apart.
+6. THE SYSTEM SHALL use only free-roll times for the validation score, for drift against
+   the real ball, for the acceptable-error glow and for sparks and flashes.
+7. WHEN a track file is loaded THE SYSTEM SHALL report in the load message the number of
+   rows per flag value and the frame range of the longest free-roll span.

@@ -48,6 +48,11 @@ only after every [MUST] task works.
     - _Requirements: 5.4, 7.4, 8.1_
   - [ ]* 3.4 Property tests for properties 6–10
     - _Requirements: 5.2, 6.1, 7.1, 8.1_
+  - [ ] 3.5 Flags: flag table in `config.js`; per-flag row counts and longest free-roll
+    span in `csv.js`; `isShown`, `freeAt` and `freeSpan` in `analysis.js`; `syncScore` and
+    real-ball ΔLz on free-roll times only; tests with an E1-style file (flag 3 → 1 → 2 → 1
+    → 6) showing that flag 6 rows do not change the score
+    - _Requirements: 7.4, 8.1, 14.1, 14.5–14.7_
 
 - [ ] 4. Checkpoint: `node --test "web/tests/*.test.js"` passes; ask the owner if anything is unclear
 
